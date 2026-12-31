@@ -1,0 +1,2382 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m
+[0m$ [0mls -la && cat package.json && ls -R src migrations tests 2>/dev/null | head -100
+total 216
+drwxrwxr-x  9 debasishdash debasishdash  4096 Dec 31 12:38 .
+drwxr-x--- 69 debasishdash debasishdash  4096 Dec 31 12:31 ..
+-rw-rw-r--  1 debasishdash debasishdash   498 Dec 31 12:34 .env.example
+drwxrwxr-x  8 debasishdash debasishdash  4096 Dec 31 12:44 .git
+-rw-rw-r--  1 debasishdash debasishdash   253 Dec 31 12:44 .gitignore
+drwxrwxr-x  2 debasishdash debasishdash  4096 Dec 31 12:44 logs
+drwxrwxr-x  7 debasishdash debasishdash  4096 Dec 31 12:43 .next
+-rw-rw-r--  1 debasishdash debasishdash   163 Dec 31 12:34 next.config.ts
+-rw-rw-r--  1 debasishdash debasishdash   262 Dec 31 12:38 next-env.d.ts
+drwxrwxr-x 46 debasishdash debasishdash  4096 Dec 31 12:38 node_modules
+-rw-rw-r--  1 debasishdash debasishdash   713 Dec 31 12:34 package.json
+-rw-rw-r--  1 debasishdash debasishdash 55259 Dec 31 12:38 package-lock.json
+drwxrwxr-x  2 debasishdash debasishdash  4096 Dec 31 12:33 prompts
+-rw-rw-r--  1 debasishdash debasishdash  1891 Dec 31 12:34 README.md
+drwxrwxr-x  4 debasishdash debasishdash  4096 Dec 31 12:36 src
+drwxrwxr-x  2 debasishdash debasishdash  4096 Dec 31 12:37 tests
+-rw-rw-r--  1 debasishdash debasishdash   603 Dec 31 12:34 tsconfig.json
+-rw-rw-r--  1 debasishdash debasishdash 94345 Dec 31 12:42 tsconfig.tsbuildinfo
+{
+  "name": "agentguard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "test": "AGENTGUARD_TEST=1 tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@noble/curves": "^2.5.2",
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.1",
+    "next": "15.5.9",
+    "pg": "^8.23.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}
+src:
+app
+components
+
+src/app:
+globals.css
+icon.svg
+layout.tsx
+page.tsx
+
+src/components:
+ConsoleApp.tsx
+
+tests:
+scaffold.test.ts
+[0m
+[0m$ [0mcat tsconfig.json 2>/dev/null; cat next.config.* 2>/dev/null; cat tsconfig.tsbuildinfo 2>/dev/null | head -c 100
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  serverExternalPackages: ["@electric-sql/pglite", "pg"],
+};
+
+export default nextConfig;
+{"fileNames":["./node_modules/typescript/lib/lib.es5.d.ts","./node_modules/typescript/lib/lib.es2015
+[0m
+[0m$ [0mls node_modules/@noble/post-quantum && cat node_modules/@noble/post-quantum/package.json | head -80 && ls node_modules/@noble/post-quantum/*.d.ts 2>/dev/null
+_crystals.d.ts
+_crystals.js
+falcon.d.ts
+falcon.js
+_hashes.d.ts
+_hashes.js
+hybrid.d.ts
+hybrid.js
+index.d.ts
+index.js
+LICENSE
+ml-dsa.d.ts
+ml-dsa.js
+ml-kem.d.ts
+ml-kem.js
+package.json
+README.md
+slh-dsa.d.ts
+slh-dsa.js
+src
+utils.d.ts
+utils.js
+webcrypto.d.ts
+webcrypto.js
+{
+  "name": "@noble/post-quantum",
+  "version": "0.8.2",
+  "description": "Auditable & minimal JS implementation of post-quantum cryptography: FIPS 203, 204, 205, Falcon",
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "src"
+  ],
+  "dependencies": {
+    "@noble/curves": "2.5.2",
+    "@noble/hashes": "2.5.1"
+  },
+  "devDependencies": {
+    "@paulmillr/jsbt": "0.7.3",
+    "bismar": "0.1.9",
+    "@types/node": "26.2.0",
+    "@noble/ciphers": "2.5.0",
+    "prettier": "3.9.6",
+    "typescript": "7.1.2"
+  },
+  "scripts": {
+    "benchmark": "node benchmark/pq.ts",
+    "benchmark:size": "bismar -bsm",
+    "build": "tsc",
+    "check": "jsbt-check",
+    "build:clean": "rm *.{js,d.ts} 2> /dev/null",
+    "format": "prettier --write 'src/**/*.{js,ts}' 'test/**/*.{js,ts,mjs}'",
+    "test": "node test/misc/unrolled-mldsa.js --check && node test/misc/unrolled-mlkem.js --check && node test/misc/unrolled-slhdsa.js --check && node test/misc/unrolled-falcon.js --check && node --no-warnings test/index.ts",
+    "test:bun": "bun test/index.ts",
+    "test:deno": "deno --allow-env --allow-read test/index.ts",
+    "test:slow": "node test/misc/unrolled-mldsa.js --check && node test/misc/unrolled-mlkem.js --check && node test/misc/unrolled-slhdsa.js --check && node test/misc/unrolled-falcon.js --check && SLOW_TESTS=1 node test/index.ts"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./_crystals.js": "./_crystals.js",
+    "./falcon.js": "./falcon.js",
+    "./hybrid.js": "./hybrid.js",
+    "./ml-dsa.js": "./ml-dsa.js",
+    "./ml-kem.js": "./ml-kem.js",
+    "./slh-dsa.js": "./slh-dsa.js",
+    "./utils.js": "./utils.js",
+    "./webcrypto.js": "./webcrypto.js"
+  },
+  "engines": {
+    "node": ">= 20.19.0"
+  },
+  "keywords": [
+    "ml-kem",
+    "ml-dsa",
+    "slh-dsa",
+    "kyber",
+    "dilithium",
+    "sphincs",
+    "fips203",
+    "fips204",
+    "fips205",
+    "falcon",
+    "xwing",
+    "kitchensink",
+    "pqc",
+    "post-quantum",
+    "public-key",
+    "crypto",
+    "noble",
+    "cryptography"
+  ],
+  "homepage": "https://paulmillr.com/noble/",
+  "funding": "https://paulmillr.com/funding/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paulmillr/noble-post-quantum.git"
+  },
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "sideEffects": false,
+  "author": "Paul Miller (https://paulmillr.com)",
+  "license": "MIT"
+node_modules/@noble/post-quantum/_crystals.d.ts
+node_modules/@noble/post-quantum/falcon.d.ts
+node_modules/@noble/post-quantum/_hashes.d.ts
+node_modules/@noble/post-quantum/hybrid.d.ts
+node_modules/@noble/post-quantum/index.d.ts
+node_modules/@noble/post-quantum/ml-dsa.d.ts
+node_modules/@noble/post-quantum/ml-kem.d.ts
+node_modules/@noble/post-quantum/slh-dsa.d.ts
+node_modules/@noble/post-quantum/utils.d.ts
+node_modules/@noble/post-quantum/webcrypto.d.ts
+[0m
+[0m$ [0mcat node_modules/@noble/curves/package.json | head -100 && ls node_modules/@noble/curves | head -50 && cat node_modules/@noble/hashes/package.json | head -80
+{
+  "name": "@noble/curves",
+  "version": "2.5.2",
+  "description": "Audited & minimal JS implementation of elliptic curve cryptography",
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "abstract",
+    "src"
+  ],
+  "dependencies": {
+    "@noble/hashes": "2.5.1"
+  },
+  "devDependencies": {
+    "@paulmillr/jsbt": "0.7.3",
+    "bismar": "0.1.9",
+    "@types/node": "26.2.0",
+    "prettier": "3.9.6",
+    "typescript": "7.1.2"
+  },
+  "scripts": {
+    "benchmark": "node benchmark/main.ts",
+    "benchmark:ct": "node benchmark/ct.ts",
+    "build": "tsc",
+    "build:clean": "rm {.,abstract}/*.{js,d.ts} 2> /dev/null",
+    "check": "jsbt-check",
+    "format": "prettier --write 'src/**/*.{js,ts}' 'test/*.{js,ts}'",
+    "test": "node --no-warnings test/index.ts",
+    "test:slow": "node test/slow-curves.test.ts",
+    "test:deno": "deno --allow-env --allow-read test/index.ts",
+    "test:bun": "bun test/index.ts"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./abstract/bls.js": "./abstract/bls.js",
+    "./abstract/curve.js": "./abstract/curve.js",
+    "./abstract/der.js": "./abstract/der.js",
+    "./abstract/edwards.js": "./abstract/edwards.js",
+    "./abstract/fft.js": "./abstract/fft.js",
+    "./abstract/frost.js": "./abstract/frost.js",
+    "./abstract/hash-to-curve.js": "./abstract/hash-to-curve.js",
+    "./abstract/modular.js": "./abstract/modular.js",
+    "./abstract/montgomery.js": "./abstract/montgomery.js",
+    "./abstract/oprf.js": "./abstract/oprf.js",
+    "./abstract/poseidon.js": "./abstract/poseidon.js",
+    "./abstract/tower.js": "./abstract/tower.js",
+    "./abstract/weierstrass.js": "./abstract/weierstrass.js",
+    "./bls12-381.js": "./bls12-381.js",
+    "./bn254.js": "./bn254.js",
+    "./ed448.js": "./ed448.js",
+    "./ed25519.js": "./ed25519.js",
+    "./misc.js": "./misc.js",
+    "./nist.js": "./nist.js",
+    "./secp256k1.js": "./secp256k1.js",
+    "./utils.js": "./utils.js",
+    "./webcrypto.js": "./webcrypto.js"
+  },
+  "engines": {
+    "node": ">= 20.19.0"
+  },
+  "keywords": [
+    "cryptography",
+    "secp256k1",
+    "ed25519",
+    "p256",
+    "p384",
+    "p521",
+    "secp256r1",
+    "ed448",
+    "x25519",
+    "ed25519",
+    "bls12-381",
+    "bn254",
+    "alt_bn128",
+    "bls",
+    "noble",
+    "ecc",
+    "ecdsa",
+    "eddsa",
+    "oprf",
+    "schnorr",
+    "fft"
+  ],
+  "homepage": "https://paulmillr.com/noble/",
+  "funding": "https://paulmillr.com/funding/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paulmillr/noble-curves.git"
+  },
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "sideEffects": false,
+  "author": "Paul Miller (https://paulmillr.com)",
+  "license": "MIT"
+}
+abstract
+bls12-381.d.ts
+bls12-381.js
+bn254.d.ts
+bn254.js
+ed25519.d.ts
+ed25519.js
+ed448.d.ts
+ed448.js
+index.d.ts
+index.js
+LICENSE
+misc.d.ts
+misc.js
+nist.d.ts
+nist.js
+package.json
+README.md
+secp256k1.d.ts
+secp256k1.js
+src
+utils.d.ts
+utils.js
+webcrypto.d.ts
+webcrypto.js
+{
+  "name": "@noble/hashes",
+  "version": "2.5.1",
+  "description": "Audited & minimal 0-dependency JS implementation of SHA, RIPEMD, BLAKE, HMAC, HKDF, PBKDF & Scrypt",
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "src"
+  ],
+  "devDependencies": {
+    "@paulmillr/jsbt": "0.7.3",
+    "bismar": "0.1.9",
+    "@types/node": "26.2.0",
+    "prettier": "3.9.6",
+    "typescript": "7.0.2"
+  },
+  "scripts": {
+    "benchmark": "node benchmark/hashes.ts",
+    "benchmark:thirdparty": "cd benchmark/thirdparty; npm ci; JSBT_BENCHMARK_DIMENSIONS='algorithm,buffer,library' node hashes.ts",
+    "benchmark:thirdparty-scrypt": "cd benchmark/thirdparty; npm ci; JSBT_BENCHMARK_DIMENSIONS='iters,library' FILTER='async' node scrypt.ts",
+    "benchmark:size": "bismar -bsm",
+    "build": "tsc",
+    "build:clean": "rm *.{js,d.ts} 2> /dev/null",
+    "check": "jsbt-check",
+    "format": "prettier --write 'src/**/*.{js,ts}' 'test/**/*.{js,ts}'",
+    "test": "node test/index.ts",
+    "test:diff": "node test/diff.test.ts",
+    "test:dos": "node test/slow-dos.test.ts",
+    "test:slow": "node test/slow-big.test.ts",
+    "test:acvp": "node test/slow-acvp.test.ts",
+    "test:kdf": "node test/slow-kdf.test.ts",
+    "test:ultra": "node test/slow-ultra.test.ts",
+    "test:ultra:scrypt": "node test/slow-extreme-scrypt.test.ts"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./_md.js": "./_md.js",
+    "./argon2.js": "./argon2.js",
+    "./blake1.js": "./blake1.js",
+    "./blake2.js": "./blake2.js",
+    "./blake3.js": "./blake3.js",
+    "./eskdf.js": "./eskdf.js",
+    "./hkdf.js": "./hkdf.js",
+    "./hmac.js": "./hmac.js",
+    "./legacy.js": "./legacy.js",
+    "./pbkdf2.js": "./pbkdf2.js",
+    "./scrypt.js": "./scrypt.js",
+    "./sha2.js": "./sha2.js",
+    "./sha3-addons.js": "./sha3-addons.js",
+    "./sha3.js": "./sha3.js",
+    "./webcrypto.js": "./webcrypto.js",
+    "./utils.js": "./utils.js"
+  },
+  "engines": {
+    "node": ">= 20.19.0"
+  },
+  "keywords": [
+    "sha1",
+    "sha2",
+    "sha3",
+    "blake",
+    "blake2",
+    "blake3",
+    "hmac",
+    "hkdf",
+    "pbkdf2",
+    "scrypt",
+    "sha256",
+    "sha512",
+    "keccak",
+    "ripemd160",
+    "kdf",
+    "hash",
+    "cryptography",
+    "security",
+    "noble"
+  ],
+  "homepage": "https://paulmillr.com/noble/",
+  "funding": "https://paulmillr.com/funding/",
+  "repository": {
+[0m
+[0m$ [0mcat tests/scaffold.test.ts; cat .env.example; cat README.md; cat src/app/page.tsx; head -50 src/components/ConsoleApp.tsx; cat .gitignore
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+
+const root = process.cwd();
+
+function read(relativePath: string): string {
+  return readFileSync(path.join(root, relativePath), "utf8");
+}
+
+type PackageJson = {
+  name: string;
+  version: string;
+  private: boolean;
+  scripts: Record<string, string>;
+  dependencies: Record<string, string>;
+  devDependencies: Record<string, string>;
+};
+
+test("package.json defines the AgentGuard scaffold and scripts", () => {
+  const pkg = JSON.parse(read("package.json")) as PackageJson;
+
+  assert.equal(pkg.name, "agentguard");
+  assert.equal(pkg.version, "0.1.0");
+  assert.equal(pkg.private, true);
+  assert.equal(pkg.scripts.dev, "next dev");
+  assert.equal(pkg.scripts.build, "next build");
+  assert.equal(pkg.scripts.start, "next start");
+  assert.equal(pkg.scripts.lint, "tsc --noEmit");
+  assert.equal(pkg.scripts.test, "AGENTGUARD_TEST=1 tsx --test tests/*.test.ts");
+
+  assert.equal(pkg.dependencies.next, "15.5.9");
+  assert.equal(pkg.dependencies.react, "19.1.0");
+  assert.equal(pkg.dependencies["react-dom"], "19.1.0");
+  assert.equal(pkg.dependencies.zod, "^4.6.7");
+  assert.equal(pkg.dependencies["@electric-sql/pglite"], "^0.6.4");
+  assert.equal(pkg.dependencies.pg, "^8.23.1");
+  assert.equal(pkg.dependencies["@noble/curves"], "^2.5.2");
+  assert.equal(pkg.dependencies["@noble/hashes"], "^2.5.1");
+  assert.equal(pkg.dependencies["@noble/post-quantum"], "^0.8.1");
+});
+
+test("globals.css contains the institutional light-theme tokens", () => {
+  const css = read("src/app/globals.css");
+  const upperCss = css.toUpperCase();
+  const tokens = [
+    "#F8FAFC",
+    "#FFFFFF",
+    "#0F172A",
+    "#64748B",
+    "#3730A3",
+    "#4F46E5",
+    "#EEF2FF",
+    "#059669",
+    "#D97706",
+    "#DC2626",
+    "#E2E8F0",
+  ];
+
+  for (const token of tokens) {
+    assert.ok(upperCss.includes(token), `missing design token ${token}`);
+  }
+});
+
+test("globals.css defines the shared console component classes", () => {
+  const css = read("src/app/globals.css");
+  const selectors = [
+    ".app-shell",
+    ".sidebar",
+    ".main",
+    ".brand",
+    ".nav",
+    ".nav-item",
+    ".nav-item.is-active",
+    ".topbar",
+    ".env-badge",
+    ".user-chip",
+    ".page-head",
+    ".kpi-grid",
+    ".kpi-card",
+    ".card",
+    ".card__head",
+    ".btn",
+    ".btn--primary",
+    ".btn--danger",
+    ".btn--ghost",
+    ".btn--sm",
+    ".badge--allow",
+    ".badge--pause",
+    ".badge--block",
+    ".badge--info",
+    ".badge--neutral",
+    ".table",
+    ".pill",
+    ".code-block",
+    ".tabs",
+    ".field",
+    ".form-grid",
+    ".empty-state",
+    ".modal-veil",
+    ".modal",
+    ".toast",
+    ".switch",
+    ".mono",
+    ".muted",
+  ];
+
+  for (const selector of selectors) {
+    assert.ok(css.includes(selector), `missing component class ${selector}`);
+  }
+
+  assert.match(css, /@media \(max-width: 1024px\)/);
+  assert.match(css, /@media \(max-width: 460px\)/);
+  assert.match(css, /:focus-visible/);
+});
+
+test("app shell renders the milestone 1 console content", () => {
+  const app = read("src/components/ConsoleApp.tsx");
+  const layout = read("src/app/layout.tsx");
+
+  assert.ok(layout.includes("AgentGuard — AI Agent Authorization & Kill-Switch"));
+  assert.ok(layout.includes('lang="en"'));
+  assert.ok(app.includes("AgentGuard console"));
+  assert.ok(app.includes("Kill-switch wiring arrives in milestone 3"));
+  assert.ok(app.includes("Live decision flow"));
+  assert.ok(app.includes("Recent decisions"));
+  assert.ok(app.includes("POST /api/v1/authorize"));
+  assert.ok(app.includes("PRODUCTION-HARDENED"));
+  assert.ok(app.includes("RBI RAAI · MeitY safeguards"));
+  assert.ok(app.includes("issue_refund"));
+  assert.ok(app.includes("kyc_override"));
+  assert.ok(app.includes("Payouts Agent"));
+  assert.ok(app.includes("KYC Agent"));
+  assert.ok(app.includes("Collections Agent"));
+});
+
+test("env example exposes only empty placeholders and the sandbox opt-in", () => {
+  const envExample = read(".env.example");
+  const expected = [
+    "DATABASE_URL=",
+    "AGENTGUARD_MASTER_KEY=",
+    "AGENTGUARD_OWNER_SECRET=",
+    "AGENTGUARD_PUBLIC_SANDBOX=1",
+  ];
+
+  for (const entry of expected) {
+    assert.ok(envExample.includes(entry), `missing env placeholder ${entry}`);
+  }
+
+  assert.ok(!envExample.includes("postgres://"));
+  assert.ok(!envExample.includes("postgresql://"));
+});
+# AgentGuard environment configuration
+# Copy to .env.local and fill in as later milestones land. Never commit real secrets.
+
+# PostgreSQL connection string. Leave empty to use embedded PGlite for local demos.
+DATABASE_URL=
+
+# Base64-encoded 32-byte master key for signing and encryption.
+# Generate with: openssl rand -base64 32
+AGENTGUARD_MASTER_KEY=
+
+# Owner bootstrap secret for the console.
+AGENTGUARD_OWNER_SECRET=
+
+# Set to 1 to expose the public sandbox tenant.
+AGENTGUARD_PUBLIC_SANDBOX=1
+# AgentGuard
+
+**AI Agent Authorization, Mandate & Kill-Switch Engine** for Indian fintech and BFSI teams.
+
+AgentGuard is a control plane that sits between autonomous AI agents and the financial rails they call. It verifies an agent's signed mandate, evaluates deterministic policy caps and velocity limits, pauses high-risk actions for human approval, and records every decision in a tamper-evident audit ledger. A workspace-wide kill switch gives operators a fast, auditable stop.
+
+## Architecture
+
+> Milestone 1 ships the Next.js 15 console shell with static demo data. The architecture summary below will be expanded as the backend modules land.
+
+- **Console + API** — Next.js 15 App Router, React 19, TypeScript (strict)
+- **Storage (planned)** — embedded PGlite locally, PostgreSQL via `pg` in production
+- **Cryptography (planned)** — Ed25519 and ML-DSA mandates, receipts, and audit anchoring via `@noble/*`
+- **Validation (planned)** — `zod` request and policy schemas
+- **Decision path (planned)** — verify mandate → policy caps → velocity → human approval → receipt, persisted to the audit ledger
+
+Milestone 1 includes the responsive institutional console shell, placeholder module surfaces, and the scaffold test suite. API routes, database migrations, signing, policy evaluation, and live kill-switch wiring arrive in later milestones.
+
+## Run locally
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # scaffold + design-system checks
+npm run lint       # TypeScript, no emit
+npm run build      # production build
+npm start          # serve the production build
+```
+
+No external fonts, CDNs, or images are required; everything runs offline after install.
+
+## Environment
+
+Copy `.env.example` to `.env.local` when later milestones need configuration. Every placeholder is empty by default except the opt-in public sandbox flag.
+import { ConsoleApp } from "@/components/ConsoleApp";
+
+export default function HomePage() {
+  return <ConsoleApp />;
+}
+"use client";
+
+import { useEffect, useState } from "react";
+
+type PageKey =
+  | "overview"
+  | "agents"
+  | "mandates"
+  | "approvals"
+  | "audit"
+  | "kill-switch"
+  | "playground";
+
+type IconName =
+  | "overview"
+  | "agents"
+  | "mandates"
+  | "approvals"
+  | "audit"
+  | "kill"
+  | "playground"
+  | "shield"
+  | "shieldCheck"
+  | "building"
+  | "chevronDown"
+  | "check"
+  | "arrowRight"
+  | "trendUp"
+  | "clock"
+  | "alert"
+  | "pause"
+  | "lock";
+
+type KpiTone = "indigo" | "emerald" | "red" | "amber";
+type TrendTone = "up" | "danger" | "warn";
+type FlowState = "done" | "pending" | "idle";
+type DecisionTone = "allow" | "pause" | "block";
+type PlaceholderPageKey = Exclude<PageKey, "overview">;
+
+type ToastState = {
+  id: number;
+  message: string;
+};
+
+type NavItem = {
+  key: PageKey;
+  label: string;
+  icon: IconName;
+};
+
+# dependencies
+node_modules
+
+# next.js
+.next
+out
+
+# local databases
+.pglite
+
+# builds
+dist
+*.tsbuildinfo
+
+# env files
+.env*
+!.env.example
+
+# logs and local artifacts
+*.log
+npm-debug.log*
+.DS_Store
+coverage
+
+# keep archived build transcripts
+!logs/*.log
+[0m
+[0m$ [0mcat node_modules/@noble/post-quantum/ml-dsa.d.ts | head -180; cat node_modules/@noble/post-quantum/index.d.ts
+/**
+ * ML-DSA: Module Lattice-based Digital Signature Algorithm from
+ * [FIPS-204](https://csrc.nist.gov/pubs/fips/204/ipd). A.k.a. CRYSTALS-Dilithium.
+ *
+ * Has similar internals to ML-KEM, but their keys and params are different.
+ * Check out [official site](https://www.pq-crystals.org/dilithium/index.shtml),
+ * [repo](https://github.com/pq-crystals/dilithium).
+ * @module
+ */
+/*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */
+import { type CHash } from '@noble/hashes/utils.js';
+import { type CryptoKeys, type Signer, type SigOpts } from './utils.ts';
+/** Internal ML-DSA options. */
+export type DSAInternalOpts = {
+    /**
+     * Whether `internal.sign` / `internal.verify` receive a caller-supplied 64-byte `mu`
+     * instead of the usual FIPS 204 formatted message `M'` / prehash-formatted message.
+     * validateInternalOpts() only checks this flag; callers still must supply the right input length.
+     */
+    externalMu?: boolean;
+};
+/** ML-DSA signer surface with access to the internal message formatting mode. */
+export type DSAInternal = CryptoKeys & {
+    lengths: Signer['lengths'];
+    sign: (msg: Uint8Array, secretKey: Uint8Array, opts?: Omit<SigOpts, 'context'> & DSAInternalOpts) => Uint8Array<ArrayBuffer>;
+    verify: (sig: Uint8Array, msg: Uint8Array, pubKey: Uint8Array, opts?: DSAInternalOpts) => boolean;
+};
+/** Public ML-DSA signer surface. */
+export type DSA = Signer & {
+    internal: DSAInternal;
+    securityLevel: number;
+    /**
+     * HashML-DSA (FIPS 204 §5.4) variant which signs a pre-hashed message.
+     * @param hash - Approved hash, checked against the parameter set security level.
+     * @returns Signer which pre-hashes `msg` before formatting `M'`.
+     */
+    prehash: (hash: CHash) => Signer;
+};
+/** Various lattice params. */
+/** Public ML-DSA parameter-set description. */
+export type DSAParam = {
+    /** Matrix row count. */
+    K: number;
+    /** Matrix column count. */
+    L: number;
+    /** Bit width used when rounding `t`. */
+    D: number;
+    /** Bound used for the `y` sampling range. */
+    GAMMA1: number;
+    /** Bound used during decomposition and hints. */
+    GAMMA2: number;
+    /** Number of non-zero challenge coefficients. */
+    TAU: number;
+    /** Centered-binomial noise parameter. */
+    ETA: number;
+    /** Maximum number of hint bits in a signature. */
+    OMEGA: number;
+};
+/** Internal params for different versions of ML-DSA  */
+/** Built-in ML-DSA parameter presets keyed by security categories `2/3/5`
+ * for `ml_dsa44` / `ml_dsa65` / `ml_dsa87`.
+ * This is only the Table 1 subset used directly here: `BETA = TAU * ETA` is derived later,
+ * while `C_TILDE_BYTES`, `TR_BYTES`, `CRH_BYTES`, and `securityLevel` live in the preset wrappers.
+ */
+export declare const PARAMS: Record<string, DSAParam>;
+/**
+ * ML-DSA-44 for 128-bit security level. Not recommended after 2030, as per ASD.
+ * @example
+ * Generate deterministic ML-DSA-44 keys, sign one message, and verify the signature.
+ * ```ts
+ * import { sha256 } from '@noble/hashes/sha2.js';
+ * import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js';
+ * const seed = new Uint8Array(ml_dsa44.lengths.seed!);
+ * const { secretKey, publicKey } = ml_dsa44.keygen(seed);
+ * const msg = new TextEncoder().encode('hello noble');
+ * const sig = ml_dsa44.sign(msg, secretKey);
+ * const isValid = ml_dsa44.verify(sig, msg, publicKey);
+ * const recovered = ml_dsa44.getPublicKey(secretKey);
+ * const context = new Uint8Array([1, 2, 3]);
+ * const prehash = ml_dsa44.prehash(sha256);
+ * const preSig = prehash.sign(msg, secretKey, { context });
+ * const preValid = prehash.verify(preSig, msg, publicKey, { context });
+ * const internalSig = ml_dsa44.internal.sign(msg, secretKey);
+ * ```
+ */
+export declare const ml_dsa44: DSA;
+/** ML-DSA-65 for 192-bit security level. Not recommended after 2030, as per ASD. */
+export declare const ml_dsa65: DSA;
+/** ML-DSA-87 for 256-bit security level. OK after 2030, as per ASD. */
+export declare const ml_dsa87: DSA;
+export declare const __tests: any;
+export {};
+[0m
+[0m$ [0mcat node_modules/@noble/curves/ed25519.d.ts | head -160
+import { type AffinePoint } from './abstract/curve.ts';
+import { PrimeEdwardsPoint, type EdDSA, type EdwardsPoint, type EdwardsPointCons } from './abstract/edwards.ts';
+import { type FROST } from './abstract/frost.ts';
+import { type H2CHasher, type H2CHasherBase } from './abstract/hash-to-curve.ts';
+import { type IField } from './abstract/modular.ts';
+import { type MontgomeryECDH } from './abstract/montgomery.ts';
+import { type OPRF } from './abstract/oprf.ts';
+/**
+ * ed25519 curve with EdDSA signatures.
+ * Seeded `keygen(seed)` / `utils.randomSecretKey(seed)` reuse the provided
+ * 32-byte seed buffer instead of copying it.
+ * @example
+ * Generate one Ed25519 keypair, sign a message, and verify it.
+ *
+ * ```js
+ * import { ed25519 } from '@noble/curves/ed25519.js';
+ * const { secretKey, publicKey } = ed25519.keygen();
+ * // const publicKey = ed25519.getPublicKey(secretKey);
+ * const msg = new TextEncoder().encode('hello noble');
+ * const sig = ed25519.sign(msg, secretKey);
+ * const isValid = ed25519.verify(sig, msg, publicKey); // ZIP215
+ * // RFC8032 / FIPS 186-5
+ * const isValid2 = ed25519.verify(sig, msg, publicKey, { zip215: false });
+ * ```
+ */
+export declare const ed25519: EdDSA;
+/**
+ * Context version of ed25519 (ctx for domain separation). See {@link ed25519}
+ * Signing and verification require a non-empty context.
+ * Seeded `keygen(seed)` / `utils.randomSecretKey(seed)` reuse the provided
+ * 32-byte seed buffer instead of copying it.
+ * @example
+ * Sign and verify with Ed25519ctx under one explicit context.
+ *
+ * ```ts
+ * const context = new TextEncoder().encode('docs');
+ * const { secretKey, publicKey } = ed25519ctx.keygen();
+ * const msg = new TextEncoder().encode('hello noble');
+ * const sig = ed25519ctx.sign(msg, secretKey, { context });
+ * const isValid = ed25519ctx.verify(sig, msg, publicKey, { context });
+ * ```
+ */
+export declare const ed25519ctx: EdDSA;
+/**
+ * Prehashed version of ed25519. See {@link ed25519}
+ * Seeded `keygen(seed)` / `utils.randomSecretKey(seed)` reuse the provided
+ * 32-byte seed buffer instead of copying it.
+ * @example
+ * Use the prehashed Ed25519 variant for one message.
+ *
+ * ```ts
+ * const { secretKey, publicKey } = ed25519ph.keygen();
+ * const msg = new TextEncoder().encode('hello noble');
+ * const sig = ed25519ph.sign(msg, secretKey);
+ * const isValid = ed25519ph.verify(sig, msg, publicKey);
+ * ```
+ */
+export declare const ed25519ph: EdDSA;
+/**
+ * FROST threshold signatures over ed25519. RFC 9591.
+ * @example
+ * Create one trusted-dealer package for 2-of-3 ed25519 signing.
+ *
+ * ```ts
+ * const alice = ed25519_FROST.Identifier.derive('alice@example.com');
+ * const bob = ed25519_FROST.Identifier.derive('bob@example.com');
+ * const carol = ed25519_FROST.Identifier.derive('carol@example.com');
+ * const deal = ed25519_FROST.trustedDealer({ min: 2, max: 3 }, [alice, bob, carol]);
+ * ```
+ */
+export declare const ed25519_FROST: FROST;
+/**
+ * ECDH using curve25519 aka x25519.
+ * `getSharedSecret()` rejects low-order peer inputs by default, and seeded
+ * `keygen(seed)` reuses the provided 32-byte seed buffer instead of copying it.
+ * @example
+ * Derive one shared secret between two X25519 peers.
+ *
+ * ```js
+ * import { x25519 } from '@noble/curves/ed25519.js';
+ * const alice = x25519.keygen();
+ * const bob = x25519.keygen();
+ * const alicePublic = x25519.getPublicKey(alice.secretKey);
+ * const shared = x25519.getSharedSecret(alice.secretKey, bob.publicKey);
+ * ```
+ */
+export declare const x25519: MontgomeryECDH;
+/**
+ * RFC 9380 method `map_to_curve_elligator2_curve25519`. Experimental name: may be renamed later.
+ * @private
+ */
+export declare function _map_to_curve_elligator2_curve25519(u: bigint): {
+    xMn: bigint;
+    xMd: bigint;
+    yMn: bigint;
+    yMd: bigint;
+};
+/**
+ * Hashing to ed25519 points / field. RFC 9380 methods.
+ * Public `mapToCurve()` returns the cofactor-cleared subgroup point; the
+ * internal map callback below consumes one field element bigint, not `[bigint]`.
+ * @example
+ * Hash one message onto the ed25519 curve.
+ *
+ * ```ts
+ * const point = ed25519_hasher.hashToCurve(new TextEncoder().encode('hello noble'));
+ * ```
+ */
+export declare const ed25519_hasher: H2CHasher<EdwardsPointCons>;
+/**
+ * Wrapper over Edwards Point for ristretto255.
+ *
+ * Each ed25519/EdwardsPoint has 8 different equivalent points. This can be
+ * a source of bugs for protocols like ring signatures. Ristretto was created to solve this.
+ * Ristretto point operates in X:Y:Z:T extended coordinates like EdwardsPoint,
+ * but it should work in its own namespace: do not combine those two.
+ * See [RFC9496](https://www.rfc-editor.org/rfc/rfc9496).
+ */
+declare class _RistrettoPoint extends PrimeEdwardsPoint<_RistrettoPoint> {
+    static BASE: _RistrettoPoint;
+    static ZERO: _RistrettoPoint;
+    static Fp: IField<bigint>;
+    static Fn: IField<bigint>;
+    constructor(ep: EdwardsPoint);
+    /**
+     * Create one Ristretto255 point from affine Edwards coordinates.
+     * This wraps the internal Edwards representative directly and is not a
+     * canonical ristretto255 decoding path.
+     * Use `toBytes()` / `fromBytes()` if canonical ristretto255 bytes matter.
+     */
+    static fromAffine(ap: AffinePoint<bigint>): _RistrettoPoint;
+    protected assertSame(other: _RistrettoPoint): void;
+    protected init(ep: EdwardsPoint): _RistrettoPoint;
+    static fromBytes(bytes: Uint8Array): _RistrettoPoint;
+    /**
+     * Converts ristretto-encoded string to ristretto point.
+     * Described in [RFC9496](https://www.rfc-editor.org/rfc/rfc9496#name-decode).
+     * @param hex - Ristretto-encoded 32 bytes. Not every 32-byte string is valid ristretto encoding
+     */
+    static fromHex(hex: string): _RistrettoPoint;
+    /**
+     * Encodes ristretto point to Uint8Array.
+     * Described in [RFC9496](https://www.rfc-editor.org/rfc/rfc9496#name-encode).
+     */
+    toBytes(): Uint8Array<ArrayBuffer>;
+    /**
+     * Compares two Ristretto points.
+     * Described in [RFC9496](https://www.rfc-editor.org/rfc/rfc9496#name-equals).
+     */
+    equals(other: _RistrettoPoint): boolean;
+    is0(): boolean;
+}
+/** Prime-order Ristretto255 group bundle. */
+export declare const ristretto255: {
+    Point: typeof _RistrettoPoint;
+};
+/**
+ * Hashing to ristretto255 points / field. RFC 9380 methods.
+ * `hashToCurve()` is RFC 9380 Appendix B, `deriveToCurve()` is the RFC 9496
+ * §4.3.4 element-derivation building block, and `hashToScalar()` is a
+[0m
+[0m$ [0mcat node_modules/@noble/hashes/sha2.d.ts | head -120; cat node_modules/@noble/hashes/sha3.d.ts | head -120; cat node_modules/@noble/hashes/utils.d.ts | head -120
+/**
+ * SHA2 hash function. A.k.a. sha256, sha384, sha512, sha512_224, sha512_256.
+ * SHA256 is the fastest hash implementable in JS, even faster than Blake3.
+ * Check out {@link https://www.rfc-editor.org/rfc/rfc4634 | RFC 4634} and
+ * {@link https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf | FIPS 180-4}.
+ * @module
+ */
+import { HashMD } from './_md.ts';
+import { type CHash } from './utils.ts';
+/** Internal SHA-224 / SHA-256 compression engine from RFC 6234 §6.2. */
+declare abstract class SHA2_32B<T extends SHA2_32B<T>> extends HashMD<T> {
+    protected S: Int32Array;
+    constructor(outputLen: number, IV: Uint32Array);
+    protected get(): number[];
+    _cloneInto(to?: T): T;
+    protected process(view: DataView, offset: number): void;
+    protected roundClean(): void;
+    destroy(): void;
+}
+/** Internal SHA-256 hash class grounded in RFC 6234 §6.2. */
+export declare class _SHA256 extends SHA2_32B<_SHA256> {
+    constructor();
+}
+/** Internal SHA-224 hash class grounded in RFC 6234 §6.2 and §8.5. */
+export declare class _SHA224 extends SHA2_32B<_SHA224> {
+    constructor();
+}
+/** Internal SHA-384 / SHA-512 compression engine from RFC 6234 §6.4. */
+declare abstract class SHA2_64B<T extends SHA2_64B<T>> extends HashMD<T> {
+    protected S: Int32Array;
+    constructor(outputLen: number, IV: Uint32Array);
+    protected get(): number[];
+    _cloneInto(to?: T): T;
+    protected process(view: DataView, offset: number): void;
+    protected roundClean(): void;
+    destroy(): void;
+}
+/** Internal SHA-512 hash class grounded in RFC 6234 §6.3 and §6.4. */
+export declare class _SHA512 extends SHA2_64B<_SHA512> {
+    constructor();
+}
+/** Internal SHA-384 hash class grounded in RFC 6234 §6.3 and §6.4. */
+export declare class _SHA384 extends SHA2_64B<_SHA384> {
+    constructor();
+}
+/** Internal SHA-512/224 hash class using the derived `T224_IV` and the shared
+ * RFC 6234 §6.4 compression engine. */
+export declare class _SHA512_224 extends SHA2_64B<_SHA512_224> {
+    constructor();
+}
+/** Internal SHA-512/256 hash class using the derived `T256_IV` and the shared
+ * RFC 6234 §6.4 compression engine. */
+export declare class _SHA512_256 extends SHA2_64B<_SHA512_256> {
+    constructor();
+}
+/**
+ * SHA2-256 hash function from RFC 4634. In JS it's the fastest: even faster than Blake3. Some info:
+ *
+ * - Trying 2^128 hashes would get 50% chance of collision, using birthday attack.
+ * - BTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.
+ * - Each sha256 hash is executing 2^18 bit operations.
+ * - Good 2024 ASICs can do 200Th/sec with 3500 watts of power, corresponding to 2^36 hashes/joule.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-256.
+ * ```ts
+ * sha256(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+export declare const sha256: CHash<_SHA256>;
+/**
+ * SHA2-224 hash function from RFC 4634.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-224.
+ * ```ts
+ * sha224(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+export declare const sha224: CHash<_SHA224>;
+/**
+ * SHA2-512 hash function from RFC 4634.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-512.
+ * ```ts
+ * sha512(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+export declare const sha512: CHash<_SHA512>;
+/**
+ * SHA2-384 hash function from RFC 4634.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-384.
+ * ```ts
+ * sha384(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+export declare const sha384: CHash<_SHA384>;
+/**
+ * SHA2-512/256 "truncated" hash function, with improved resistance to length extension attacks.
+ * See the paper on {@link https://eprint.iacr.org/2010/548.pdf | truncated SHA512}.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-512/256.
+ * ```ts
+ * sha512_256(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+/**
+ * SHA3 (keccak) hash function, based on a new "Sponge function" design.
+ * Different from older hashes, the internal state is bigger than output size.
+ *
+ * Check out
+ * {@link https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf | FIPS-202},
+ * {@link https://keccak.team/keccak.html | Website}, and
+ * {@link https://crypto.stackexchange.com/q/15727 | the differences between
+ * SHA-3 and Keccak}.
+ *
+ * Check out `sha3-addons` module for cSHAKE, k12, and others.
+ * @module
+ */
+import { type CHash, type CHashXOF, type Hash, type HashXOF } from './utils.ts';
+/**
+ * Bit-interleaved, lane-complemented Keccak-p[1600] permutation with caller-owned scratch.
+ * Lanes 1, 7, 8, 14, 17, and 22 are stored complemented (bitmask 0x424182).
+ * @param s - 50-int bit-interleaved, lane-complemented state (mutated in place)
+ * @param t - 50-int caller-owned scratch buffer (overwritten; caller must wipe)
+ * @param rounds - number of rounds to execute (1..24, default 24)
+ * @internal
+ */
+export declare function _keccakP1600BI(s: Int32Array, t: Int32Array, rounds?: number): void;
+/**
+ * `keccakf1600` internal permutation, additionally allows adjusting the round count.
+ * @param s - 5x5 Keccak state encoded as 25 lanes split into 50 uint32 words
+ *   in this file's local little-endian lane-word order
+ * @param rounds - number of rounds to execute
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @throws If `rounds` is outside the supported `1..24` range. {@link Error}
+ * @example
+ * Permute a Keccak state with the default 24 rounds.
+ * ```ts
+ * keccakP(new Uint32Array(50));
+ * ```
+ */
+export declare function keccakP(s: Uint32Array, rounds?: number): void;
+/**
+ * Keccak sponge function.
+ * @param blockLen - absorb/squeeze rate in bytes
+ * @param suffix - domain separation suffix byte
+ * @param outputLen - default digest length in bytes. This base sponge only
+ *   requires a non-negative integer; wrappers that need positive output
+ *   lengths must enforce that themselves.
+ * @param enableXOF - whether XOF output is allowed
+ * @param rounds - number of Keccak-f rounds
+ * @example
+ * Build a sponge state, absorb bytes, then finalize a digest.
+ * ```ts
+ * const hash = new Keccak(136, 0x06, 32);
+ * hash.update(new Uint8Array([1, 2, 3]));
+ * hash.digest();
+ * ```
+ */
+export declare class Keccak implements Hash<Keccak>, HashXOF<Keccak> {
+    protected state: Uint8Array;
+    protected pos: number;
+    protected posOut: number;
+    protected finished: boolean;
+    protected state32: Uint32Array;
+    protected stateI32: Int32Array;
+    protected stateI32Src: Uint32Array;
+    protected destroyed: boolean;
+    blockLen: number;
+    suffix: number;
+    outputLen: number;
+    canXOF: boolean;
+    protected enableXOF: boolean;
+    protected rounds: number;
+    constructor(blockLen: number, suffix: number, outputLen: number, enableXOF?: boolean, rounds?: number);
+    clone(): Keccak;
+    protected keccak(): void;
+    update(data: Uint8Array): this;
+    protected finish(): void;
+    protected writeInto(out: Uint8Array, length?: number): Uint8Array<ArrayBuffer>;
+    xofInto(out: Uint8Array): Uint8Array<ArrayBuffer>;
+    xof(bytes: number): Uint8Array<ArrayBuffer>;
+    digestInto(out: Uint8Array): void;
+    digest(): Uint8Array<ArrayBuffer>;
+    destroy(): void;
+    _cloneInto(to?: Keccak): Keccak;
+}
+/**
+ * SHA3-224 hash function.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA3-224.
+ * ```ts
+ * sha3_224(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+export declare const sha3_224: CHash;
+/**
+ * SHA3-256 hash function. Different from keccak-256.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA3-256.
+ * ```ts
+ * sha3_256(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+export declare const sha3_256: CHash;
+/**
+ * SHA3-384 hash function.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA3-384.
+ * ```ts
+ * sha3_384(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+export declare const sha3_384: CHash;
+/**
+/**
+ * Utilities for hex, bytes, CSPRNG.
+ * @module
+ */
+/*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) */
+/**
+ * Bytes API type helpers. Exported for users; the library itself no longer uses them.
+ *
+ * Requires TypeScript 5.7+, where typed arrays are generic: `Uint8Array<ArrayBuffer>`.
+ * Library APIs accept broad inputs (`Uint8Array`) and return specific outputs
+ * (`Uint8Array<ArrayBuffer>`), so results can be passed to e.g. WebCrypto `BufferSource`.
+ *
+ * Maps typed-array input leaves to broad forms.
+ * These are compatibility adapters, not ownership guarantees.
+ *
+ * - `TArg` keeps byte inputs broad.
+ * - `TRet` marks byte outputs as `ArrayBuffer`-backed.
+ */
+export type TypedArg<T> = T extends BigInt64Array ? BigInt64Array : T extends BigUint64Array ? BigUint64Array : T extends Float32Array ? Float32Array : T extends Float64Array ? Float64Array : T extends Int16Array ? Int16Array : T extends Int32Array ? Int32Array : T extends Int8Array ? Int8Array : T extends Uint16Array ? Uint16Array : T extends Uint32Array ? Uint32Array : T extends Uint8ClampedArray ? Uint8ClampedArray : T extends Uint8Array ? Uint8Array : never;
+/** Maps typed-array output leaves to narrow TS-compatible forms. */
+export type TypedRet<T> = T extends BigInt64Array ? ReturnType<typeof BigInt64Array.of> : T extends BigUint64Array ? ReturnType<typeof BigUint64Array.of> : T extends Float32Array ? ReturnType<typeof Float32Array.of> : T extends Float64Array ? ReturnType<typeof Float64Array.of> : T extends Int16Array ? ReturnType<typeof Int16Array.of> : T extends Int32Array ? ReturnType<typeof Int32Array.of> : T extends Int8Array ? ReturnType<typeof Int8Array.of> : T extends Uint16Array ? ReturnType<typeof Uint16Array.of> : T extends Uint32Array ? ReturnType<typeof Uint32Array.of> : T extends Uint8ClampedArray ? ReturnType<typeof Uint8ClampedArray.of> : T extends Uint8Array ? ReturnType<typeof Uint8Array.of> : never;
+/** Recursively adapts byte-carrying API input types. See {@link TypedArg}. */
+export type TArg<T> = T | ([TypedArg<T>] extends [never] ? T extends (...args: infer A) => infer R ? ((...args: {
+    [K in keyof A]: TRet<A[K]>;
+}) => TArg<R>) & {
+    [K in keyof T]: T[K] extends (...args: any) => any ? T[K] : TArg<T[K]>;
+} : T extends [infer A, ...infer R] ? [TArg<A>, ...{
+    [K in keyof R]: TArg<R[K]>;
+}] : T extends readonly [infer A, ...infer R] ? readonly [TArg<A>, ...{
+    [K in keyof R]: TArg<R[K]>;
+}] : T extends (infer A)[] ? TArg<A>[] : T extends readonly (infer A)[] ? readonly TArg<A>[] : T extends Promise<infer A> ? Promise<TArg<A>> : T extends object ? {
+    [K in keyof T]: TArg<T[K]>;
+} : T : TypedArg<T>);
+/** Recursively adapts byte-carrying API output types. See {@link TypedArg}. */
+export type TRet<T> = T extends unknown ? T & ([TypedRet<T>] extends [never] ? T extends (...args: infer A) => infer R ? ((...args: {
+    [K in keyof A]: TArg<A[K]>;
+}) => TRet<R>) & {
+    [K in keyof T]: T[K] extends (...args: any) => any ? T[K] : TRet<T[K]>;
+} : T extends [infer A, ...infer R] ? [TRet<A>, ...{
+    [K in keyof R]: TRet<R[K]>;
+}] : T extends readonly [infer A, ...infer R] ? readonly [TRet<A>, ...{
+    [K in keyof R]: TRet<R[K]>;
+}] : T extends (infer A)[] ? TRet<A>[] : T extends readonly (infer A)[] ? readonly TRet<A>[] : T extends Promise<infer A> ? Promise<TRet<A>> : T extends object ? {
+    [K in keyof T]: TRet<T[K]>;
+} : T : TypedRet<T>) : never;
+/**
+ * Checks if something is Uint8Array. Be careful: nodejs Buffer will return true.
+ * @param a - value to test
+ * @returns `true` when the value is a Uint8Array-compatible view.
+ * @example
+ * Check whether a value is a Uint8Array-compatible view.
+ * ```ts
+ * isBytes(new Uint8Array([1, 2, 3]));
+ * ```
+ */
+export declare function isBytes(a: unknown): a is Uint8Array;
+/**
+ * Asserts something is a non-negative integer.
+ * @param n - number to validate
+ * @param title - label included in thrown errors
+ * @returns The validated number.
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @example
+ * Validate a non-negative integer option.
+ * ```ts
+ * anumber(32, 'length');
+ * ```
+ */
+export declare function anumber(n: number, title?: string): number;
+/**
+ * Validates an output length for APIs that allocate their own output.
+ * @param length - Requested number of bytes.
+ * @param title - Argument name used in errors.
+ * @returns The validated length.
+ * @throws If the length is not a number. {@link TypeError}
+ * @throws If the length is invalid or reaches 512 MiB. {@link RangeError}
+ * @example
+ * ```ts
+ * import { _checkOutputLength } from '@noble/hashes/utils.js';
+ * const out = new Uint8Array(_checkOutputLength(32));
+ * ```
+ * @internal
+ */
+export declare function _checkOutputLength(length: number, title?: string): number;
+/**
+ * Asserts something is a boolean.
+ * @param value - value to validate
+ * @param title - label included in thrown errors
+ * @returns The validated boolean.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Validate a boolean option.
+ * ```ts
+ * abool(true, 'enableXOF');
+ * ```
+ */
+export declare function abool(value: boolean, title?: string): boolean;
+/**
+ * Asserts something is Uint8Array.
+ * @param value - value to validate
+ * @param length - optional exact length constraint
+ * @param title - label included in thrown errors
+ * @returns The validated byte array.
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @example
+ * Validate that a value is a byte array.
+ * ```ts
+ * abytes(new Uint8Array([1, 2, 3]));
+ * ```
+ */
+export declare function abytes(value: Uint8Array, length?: number, title?: string): Uint8Array<ArrayBuffer>;
+/**
+ * Copies bytes into a fresh Uint8Array.
+ * Buffer-style slices can alias the same backing store, so callers that need ownership should copy.
+ * @param bytes - source bytes to clone
+ * @returns Freshly allocated copy of `bytes`.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+[0m
+[0m$ [0mls node_modules/@electric-sql/pglite/dist | head; grep -n "class PGlite\|query<\|transaction<\|close(" node_modules/@electric-sql/pglite/dist/index.d.ts | head -40; grep -n "export.*PGlite\|interface Results\|type Results" node_modules/@electric-sql/pglite/dist/*.d.ts | head -30
+amcheck.tar.gz
+auto_explain.tar.gz
+bloom.tar.gz
+btree_gin.tar.gz
+btree_gist.tar.gz
+chunk-3LNCYGQA.js
+chunk-3LNCYGQA.js.map
+chunk-7UUTIDJI.js
+chunk-7UUTIDJI.js.map
+chunk-BVTJVUF5.js
+node_modules/@electric-sql/pglite/dist/index.d.ts:2:export { f as DebugLevel, g as DescribeQueryResult, h as DumpDataDirResult, i as ExecProtocolOptions, j as ExecProtocolOptionsStream, k as ExecProtocolResult, l as Extension, m as ExtensionNamespace, n as ExtensionSetup, o as ExtensionSetupResult, p as Extensions, q as FilesystemType, I as InitializedExtensions, r as PGliteInterfaceExtensions, s as PGliteOptions, t as ParserOptions, u as PgDataProxyFs, v as Row, w as RowMode, S as SerializerOptions, x as messages, y as postgresMod, z as types } from './interface-CnNdQWYm.js';
+node_modules/@electric-sql/pglite/dist/index.d.ts:376:export { IdbFs, MemoryFS, Mutex, PGlite, PGliteInterface, QueryOptions, Results, Transaction, TransactionAbortedError, formatQuery, parse, index as protocol };
+node_modules/@electric-sql/pglite/dist/interface-CnNdQWYm.d.ts:1144:type Results<T = {
+node_modules/@electric-sql/pglite/dist/interface-CnNdQWYm.d.ts:1185:export { BasePGlite as A, BaseFilesystem as B, type DumpTarCompressionOptions as C, DatabaseError as D, EmscriptenBuiltinFilesystem as E, type FsStats as F, ERRNO_CODES as G, type Filesystem as H, type InitializedExtensions as I, type FsType as J, type Mode as M, type PGliteInterface as P, type QueryOptions as Q, type Results as R, type SerializerOptions as S, type Transaction as T, PGlite as a, type PostgresMod as b, type BackendMessage as c, type Parser as d, type BufferParameter as e, type DebugLevel as f, type DescribeQueryResult as g, type DumpDataDirResult as h, type ExecProtocolOptions as i, type ExecProtocolOptionsStream as j, type ExecProtocolResult as k, type Extension as l, type ExtensionNamespace as m, type ExtensionSetup as n, type ExtensionSetupResult as o, type Extensions as p, type FilesystemType as q, type PGliteInterfaceExtensions as r, type PGliteOptions as s, type ParserOptions as t, type PgDataProxyFs as u, type Row as v, type RowMode as w, messages as x, postgresMod as y, types$1 as z };
+[0m
+[0m$ [0mcat node_modules/@noble/post-quantum/utils.d.ts | head -160; grep -n "transaction\|query<\|query(" node_modules/@electric-sql/pglite/dist/interface-CnNdQWYm.d.ts | head -40; grep -n "bytesToHex\|hexToBytes\|utf8ToBytes\|randomBytes" node_modules/@noble/hashes/utils.d.ts | head -30
+/**
+ * Utilities for hex, bytearray and number handling.
+ * @module
+ */
+/*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */
+import { type CHash, type TypedArray, abytes, concatBytes, randomBytes as randb } from '@noble/hashes/utils.js';
+/**
+ * Bytes API type helpers. Exported for users; the library itself no longer uses them.
+ *
+ * Requires TypeScript 5.7+, where typed arrays are generic: `Uint8Array<ArrayBuffer>`.
+ * Library APIs accept broad inputs (`Uint8Array`) and return specific outputs
+ * (`Uint8Array<ArrayBuffer>`), so results can be passed to e.g. WebCrypto `BufferSource`.
+ *
+ * Maps typed-array input leaves to broad forms.
+ * These are compatibility adapters, not ownership guarantees.
+ *
+ * - `TArg` keeps byte inputs broad.
+ * - `TRet` marks byte outputs as `ArrayBuffer`-backed.
+ */
+export type TypedArg<T> = T extends BigInt64Array ? BigInt64Array : T extends BigUint64Array ? BigUint64Array : T extends Float32Array ? Float32Array : T extends Float64Array ? Float64Array : T extends Int16Array ? Int16Array : T extends Int32Array ? Int32Array : T extends Int8Array ? Int8Array : T extends Uint16Array ? Uint16Array : T extends Uint32Array ? Uint32Array : T extends Uint8ClampedArray ? Uint8ClampedArray : T extends Uint8Array ? Uint8Array : never;
+/** Maps typed-array output leaves to narrow TS-compatible forms. */
+export type TypedRet<T> = T extends BigInt64Array ? ReturnType<typeof BigInt64Array.of> : T extends BigUint64Array ? ReturnType<typeof BigUint64Array.of> : T extends Float32Array ? ReturnType<typeof Float32Array.of> : T extends Float64Array ? ReturnType<typeof Float64Array.of> : T extends Int16Array ? ReturnType<typeof Int16Array.of> : T extends Int32Array ? ReturnType<typeof Int32Array.of> : T extends Int8Array ? ReturnType<typeof Int8Array.of> : T extends Uint16Array ? ReturnType<typeof Uint16Array.of> : T extends Uint32Array ? ReturnType<typeof Uint32Array.of> : T extends Uint8ClampedArray ? ReturnType<typeof Uint8ClampedArray.of> : T extends Uint8Array ? ReturnType<typeof Uint8Array.of> : never;
+/** Recursively adapts byte-carrying API input types. See {@link TypedArg}. */
+export type TArg<T> = T | ([TypedArg<T>] extends [never] ? T extends (...args: infer A) => infer R ? ((...args: {
+    [K in keyof A]: TRet<A[K]>;
+}) => TArg<R>) & {
+    [K in keyof T]: T[K] extends (...args: any) => any ? T[K] : TArg<T[K]>;
+} : T extends [infer A, ...infer R] ? [TArg<A>, ...{
+    [K in keyof R]: TArg<R[K]>;
+}] : T extends readonly [infer A, ...infer R] ? readonly [TArg<A>, ...{
+    [K in keyof R]: TArg<R[K]>;
+}] : T extends (infer A)[] ? TArg<A>[] : T extends readonly (infer A)[] ? readonly TArg<A>[] : T extends Promise<infer A> ? Promise<TArg<A>> : T extends object ? {
+    [K in keyof T]: TArg<T[K]>;
+} : T : TypedArg<T>);
+/** Recursively adapts byte-carrying API output types. See {@link TypedArg}. */
+export type TRet<T> = T extends unknown ? T & ([TypedRet<T>] extends [never] ? T extends (...args: infer A) => infer R ? ((...args: {
+    [K in keyof A]: TArg<A[K]>;
+}) => TRet<R>) & {
+    [K in keyof T]: T[K] extends (...args: any) => any ? T[K] : TRet<T[K]>;
+} : T extends [infer A, ...infer R] ? [TRet<A>, ...{
+    [K in keyof R]: TRet<R[K]>;
+}] : T extends readonly [infer A, ...infer R] ? readonly [TRet<A>, ...{
+    [K in keyof R]: TRet<R[K]>;
+}] : T extends (infer A)[] ? TRet<A>[] : T extends readonly (infer A)[] ? readonly TRet<A>[] : T extends Promise<infer A> ? Promise<TRet<A>> : T extends object ? {
+    [K in keyof T]: TRet<T[K]>;
+} : T : TypedRet<T>) : never;
+/**
+ * Asserts that a value is a byte array and optionally checks its length.
+ * Returns the original reference unchanged on success, and currently also accepts Node `Buffer`
+ * values through the upstream validator.
+ * This helper throws on malformed input, so APIs that must return `false` need to guard lengths
+ * before decoding or before calling it.
+ * @example
+ * Validate that a value is a byte array with the expected length.
+ * ```ts
+ * abytes(new Uint8Array([1]), 1);
+ * ```
+ */
+declare const abytesDoc: typeof abytes;
+export { abytesDoc as abytes };
+/**
+ * Concatenates byte arrays into a new `Uint8Array`.
+ * Zero arguments return an empty `Uint8Array`.
+ * Invalid segments throw before allocation because each argument is validated first.
+ * @example
+ * Concatenate two byte arrays into one result.
+ * ```ts
+ * concatBytes(new Uint8Array([1]), new Uint8Array([2]));
+ * ```
+ */
+declare const concatBytesDoc: typeof concatBytes;
+export { concatBytesDoc as concatBytes };
+/**
+ * Returns cryptographically secure random bytes.
+ * Requires `globalThis.crypto.getRandomValues` and throws if that API is unavailable.
+ * `bytesLength` is validated by the upstream helper as a non-negative integer before allocation,
+ * so negative and fractional values both throw instead of truncating through JS `ToIndex`.
+ * @param bytesLength - Number of random bytes to generate.
+ * @returns Fresh random bytes.
+ * @example
+ * Generate a fresh random seed.
+ * ```ts
+ * const seed = randomBytes(4);
+ * ```
+ */
+export declare const randomBytes: typeof randb;
+/**
+ * Asserts that a value is an array and optionally validates each element.
+ * @param item - Value to validate.
+ * @param title - Label used in error messages.
+ * @param inner - Optional validator invoked for each element.
+ * @returns The validated array.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Validate an array of values.
+ * ```ts
+ * aarray([1, 2], 'values');
+ * ```
+ */
+export declare function aarray<T>(item: unknown, title: string, inner?: (elm: T, title: string) => void): T[];
+/**
+ * Asserts that a value is a plain/options object, rejecting `null`, arrays, and exotic built-ins.
+ * @param value - Value to validate.
+ * @param title - Label used in error messages.
+ * @returns The validated object.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Validate an options object.
+ * ```ts
+ * aobject({ extraEntropy: false }, 'opts');
+ * ```
+ */
+export declare function aobject<T extends object>(value: unknown, title?: string): T;
+/**
+ * Compares two byte arrays in a length-constant way for equal lengths.
+ * Inputs are validated as byte arrays; unequal lengths return `false` immediately.
+ * @param a - First byte array.
+ * @param b - Second byte array.
+ * @returns Whether both arrays contain the same bytes.
+ * @example
+ * Compare two byte arrays for equality.
+ * ```ts
+ * equalBytes(new Uint8Array([1]), new Uint8Array([1]));
+ * ```
+ */
+export declare function equalBytes(a: Uint8Array, b: Uint8Array): boolean;
+/**
+ * Copies bytes into a fresh `Uint8Array`.
+ * Returns a detached plain `Uint8Array` after validating that the input is real bytes.
+ * @param bytes - Source bytes.
+ * @returns Copy of the input bytes.
+ * @example
+ * Copy bytes into a fresh array.
+ * ```ts
+ * copyBytes(new Uint8Array([1, 2]));
+ * ```
+ */
+export declare function copyBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer>;
+/**
+ * Byte-swaps each 64-bit lane in place.
+ * Falcon's exact binary64 tables are stored as little-endian byte payloads, so BE runtimes need
+ * this boundary helper before aliasing them as host `Float64Array` lanes.
+ * @param arr - Byte buffer whose length is a multiple of 8.
+ * @returns The same buffer after in-place 64-bit lane byte swaps.
+ * @example
+ * Byte-swap one 64-bit lane in place.
+ * ```ts
+ * byteSwap64(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]));
+ * ```
+ */
+export declare function byteSwap64<T extends ArrayBufferView>(arr: T): T;
+/**
+ * Byte-swaps 64-bit lanes on big-endian runtimes and returns the input unchanged on little-endian.
+ * This keeps Falcon's binary64 tables in canonical little-endian order before aliasing them as
+ * `Float64Array` lanes on the current host.
+ * @param arr - Buffer to pass through or swap in place.
+ * @returns The same buffer, normalized for Falcon's little-endian table layout.
+ * @example
+ * Normalize one host-endian buffer for Falcon's float tables.
+ * ```ts
+568:declare abstract class BasePGlite implements Pick<PGliteInterface, 'query' | 'sql' | 'exec' | 'transaction'> {
+590:     * transactions, and notification listeners. Only use if you need to bypass these wrappers and
+602:     * transactions, and notification listeners. Only use if you need to bypass these wrappers and
+657:    query<T>(query: string, params?: any[], options?: QueryOptions): Promise<Results<T>>;
+690:     * Execute a transaction
+691:     * @throws {TransactionAbortedError} If COMMIT rolls back an aborted transaction.
+692:     * @param callback A callback function that takes a transaction object
+693:     * @returns The result of the transaction
+695:    transaction<T>(callback: (tx: Transaction) => Promise<T>): Promise<T>;
+697:     * Run a function exclusively, no other transactions or queries will be allowed
+700:     * and do not block the locks used by transactions and queries.
+815:     * transactions, and notification listeners. Only use if you need to bypass these wrappers and
+827:     * transactions, and notification listeners. Only use if you need to bypass these wrappers and
+847:     * Check if the database is in a transaction
+848:     * @returns True if the database is in a transaction, false otherwise
+895:     * Run a function in a mutex that's exclusive to transactions
+1122:    query<T>(query: string, params?: any[], options?: QueryOptions): Promise<Results<T>>;
+1126:    transaction<T>(callback: (tx: Transaction) => Promise<T>): Promise<T>;
+1166:    query<T>(query: string, params?: any[], options?: QueryOptions): Promise<Results<T>>;
+310: * bytesToHex(Uint8Array.from([0xca, 0xfe, 0x01, 0x23])); // 'cafe0123'
+313:export declare function bytesToHex(bytes: Uint8Array): string;
+323: * hexToBytes('cafe0123'); // Uint8Array.from([0xca, 0xfe, 0x01, 0x23])
+326:export declare function hexToBytes(hex: string): Uint8Array<ArrayBuffer>;
+366: * utf8ToBytes('abc'); // Uint8Array.from([97, 98, 99])
+369:export declare function utf8ToBytes(str: string): Uint8Array<ArrayBuffer>;
+474: * Not reseed/rekey, since AES CTR DRBG does rekey on each randomBytes,
+489:    randomBytes(bytesLength: number): Uint8Array<ArrayBuffer>;
+647: * const key = randomBytes(16);
+650:export declare function randomBytes(bytesLength?: number): Uint8Array<ArrayBuffer>;
+[0m
+[0m$ [0mcat node_modules/@noble/curves/abstract/edwards.d.ts | grep -n "keygen\|sign\|verify\|randomSecretKey\|lengths" | head -40; sed -n '1,120p' tests/scaffold.test.ts | tail -5; ls prompts
+3: * For design rationale of types / exports, see weierstrass module documentation.
+81:    /** Optional little-endian base field with a spare top bit for the sign of x. */
+102: * * prehash: RFC 8032 pre-hashing of messages to sign() / verify()
+103: * * randomBytes: function generating random bytes, used for randomSecretKey
+116:    /** Optional prehash function used before signing or verifying messages. */
+125: * Allows creating and verifying signatures, and deriving public keys.
+133:    keygen: (seed?: Uint8Array) => {
+147:     * @param options - Optional signature tweaks:
+149:     * @returns Encoded signature bytes.
+151:    sign: (message: Uint8Array, secretKey: Uint8Array, options?: {
+155:     * Verify a signature against a message and public key.
+156:     * @param sig - Encoded signature bytes.
+164:     * @returns Whether the signature is valid.
+166:    verify: (sig: Uint8Array, message: Uint8Array, publicKey: Uint8Array, options?: {
+170:    /** Point constructor used by this signature scheme. */
+178:        randomSecretKey: (seed?: Uint8Array) => Uint8Array<ArrayBuffer>;
+196:         * const someonesPub_ed = ed25519.getPublicKey(ed25519.utils.randomSecretKey());
+198:         * const aPriv = x25519.utils.randomSecretKey();
+210:         * const someonesPub = x25519.getPublicKey(x25519.utils.randomSecretKey());
+211:         * const aPriv_ed = ed25519.utils.randomSecretKey();
+217:        /** Return the expanded private key components used by RFC8032 signing. */
+226:    /** Byte lengths for keys and signatures exposed by this scheme. */
+227:    lengths: CurveLengths;
+239: *   `Fp.BYTES === Fn.BYTES`, so mismatched byte lengths are not fully audited here.
+309: * Initializes EdDSA signatures over given Edwards curve.
+312: * @param eddsaOpts - Optional signature helpers. See {@link EdDSAOpts}.
+316: * Initializes EdDSA signatures over given Edwards curve.
+323: * const { secretKey, publicKey } = sigs.keygen();
+325: * const sig = sigs.sign(msg, secretKey);
+326: * const isValid = sigs.verify(sig, msg, publicKey);
+});
+
+test("app shell renders the milestone 1 console content", () => {
+  const app = read("src/components/ConsoleApp.tsx");
+  const layout = read("src/app/layout.tsx");
+01-scaffold-console.md
+02-crypto-db.md
+[0m
+[0m$ [0mgrep -n "type Signer\|type CryptoKeys\|keygen\|sign:\|verify:" node_modules/@noble/post-quantum/utils.d.ts | head -60; sed -n '1080,1145p' node_modules/@electric-sql/pglite/dist/interface-CnNdQWYm.d.ts; grep -n "type Results\|interface Results" -A 20 node_modules/@electric-sql/pglite/dist/interface-CnNdQWYm.d.ts | head -40
+166:export type CryptoKeys = {
+182:    keygen: (seed?: Uint8Array) => {
+280:export type Signer = CryptoKeys & {
+293:    sign: (msg: Uint8Array, secretKey: Uint8Array, opts?: SigOpts) => Uint8Array<ArrayBuffer>;
+306:    verify: (sig: Uint8Array, msg: Uint8Array, publicKey: Uint8Array, opts?: VerOpts) => boolean;
+    data: Uint8Array;
+}
+interface DumpDataDirResult {
+    tarball: Uint8Array;
+    extension: '.tar' | '.tgz';
+    filename: string;
+}
+interface PgDataProxyFs {
+    fs: utils.FS;
+    pgDataPath: string;
+    readOnly: boolean;
+}
+interface PGliteOptions<TExtensions extends Extensions = Extensions> {
+    noInitDb?: boolean;
+    dataDir?: string;
+    username?: string;
+    database?: string;
+    fs?: Filesystem;
+    pgDataProxyFs?: PgDataProxyFs;
+    debug?: DebugLevel;
+    relaxedDurability?: boolean;
+    extensions?: TExtensions;
+    loadDataDir?: Blob | File;
+    icuDataDir?: Blob | File;
+    initialMemory?: number;
+    pgliteWasmModule?: WebAssembly.Module;
+    initdbWasmModule?: WebAssembly.Module;
+    fsBundle?: Blob | File;
+    parsers?: ParserOptions;
+    serializers?: SerializerOptions;
+    startParams?: string[];
+    initDbStartParams?: string[];
+    postgresqlconf?: string[] | string;
+    onStdout?: (text: string) => boolean;
+    onStderr?: (text: string) => boolean;
+}
+type PGliteInterface<T extends Extensions = Extensions> = InitializedExtensions<T> & {
+    readonly waitReady: Promise<void>;
+    readonly debug: DebugLevel;
+    readonly ready: boolean;
+    readonly closed: boolean;
+    close(): Promise<void>;
+    query<T>(query: string, params?: any[], options?: QueryOptions): Promise<Results<T>>;
+    sql<T>(sqlStrings: TemplateStringsArray, ...params: any[]): Promise<Results<T>>;
+    exec(query: string, options?: QueryOptions): Promise<Array<Results>>;
+    describeQuery(query: string): Promise<DescribeQueryResult>;
+    transaction<T>(callback: (tx: Transaction) => Promise<T>): Promise<T>;
+    execProtocolRaw(message: Uint8Array, options?: ExecProtocolOptions): Promise<Uint8Array>;
+    execProtocolRawStream(message: Uint8Array, options?: ExecProtocolOptionsStream): Promise<void>;
+    execProtocol(message: Uint8Array, options?: ExecProtocolOptions): Promise<ExecProtocolResult>;
+    runExclusive<T>(fn: () => Promise<T>): Promise<T>;
+    listen(channel: string, callback: (payload: string) => void, tx?: Transaction): Promise<(tx?: Transaction) => Promise<void>>;
+    unlisten(channel: string, callback?: (payload: string) => void, tx?: Transaction): Promise<void>;
+    onNotification(callback: (channel: string, payload: string) => void): () => void;
+    offNotification(callback: (channel: string, payload: string) => void): void;
+    dumpDataDir(compression?: DumpTarCompressionOptions, doCheckpoint?: boolean): Promise<File | Blob>;
+    refreshArrayTypes(): Promise<void>;
+};
+type PGliteInterfaceExtensions<E> = E extends Extensions ? {
+    [K in keyof E]: E[K] extends Extension ? Awaited<ReturnType<E[K]['setup']>>['namespaceObj'] extends infer N ? N extends undefined | null | void ? never : N : never : never;
+} : Record<string, never>;
+type Row<T = {
+    [key: string]: any;
+}> = T;
+type Results<T = {
+    [key: string]: any;
+1144:type Results<T = {
+1145-    [key: string]: any;
+1146-}> = {
+1147-    rows: Row<T>[];
+1148-    affectedRows?: number;
+1149-    /**
+1150-     * The command of the query that was run, e.g. "SELECT", "INSERT", "CREATE".
+1151-     */
+1152-    command?: string;
+1153-    /**
+1154-     * The number of rows reported by the command tag, e.g. the rows returned
+1155-     * by a SELECT or changed by an UPDATE. Unlike `affectedRows` this is per statement
+1156-     * and not cumulative across a multi-statement query.
+1157-     */
+1158-    rowCount?: number;
+1159-    fields: {
+1160-        name: string;
+1161-        dataTypeID: number;
+1162-    }[];
+1163-    blob?: Blob;
+1164-};
+--
+1185:export { BasePGlite as A, BaseFilesystem as B, type DumpTarCompressionOptions as C, DatabaseError as D, EmscriptenBuiltinFilesystem as E, type FsStats as F, ERRNO_CODES as G, type Filesystem as H, type InitializedExtensions as I, type FsType as J, type Mode as M, type PGliteInterface as P, type QueryOptions as Q, type Results as R, type SerializerOptions as S, type Transaction as T, PGlite as a, type PostgresMod as b, type BackendMessage as c, type Parser as d, type BufferParameter as e, type DebugLevel as f, type DescribeQueryResult as g, type DumpDataDirResult as h, type ExecProtocolOptions as i, type ExecProtocolOptionsStream as j, type ExecProtocolResult as k, type Extension as l, type ExtensionNamespace as m, type ExtensionSetup as n, type ExtensionSetupResult as o, type Extensions as p, type FilesystemType as q, type PGliteInterfaceExtensions as r, type PGliteOptions as s, type ParserOptions as t, type PgDataProxyFs as u, type Row as v, type RowMode as w, messages as x, postgresMod as y, types$1 as z };
+[0m
+[0m$ [0mgrep -n "export.*sha256\|export.*sha3_256" node_modules/@noble/hashes/sha2.d.ts node_modules/@noble/hashes/sha3.d.ts; grep -n "parseOrThrow\|prettifyError\|treeifyError\|flattenError" node_modules/zod/v4/core/*.d.ts node_modules/zod/index.d.ts 2>/dev/null | head; ls node_modules/zod
+node_modules/@noble/hashes/sha2.d.ts:72:export declare const sha256: CHash<_SHA256>;
+node_modules/@noble/hashes/sha3.d.ts:107:export declare const sha3_256: CHash;
+node_modules/zod/v4/core/errors.d.ts:157:export declare function flattenError<T>(error: $ZodError<T>): _FlattenedError<T>;
+node_modules/zod/v4/core/errors.d.ts:158:export declare function flattenError<T, U>(error: $ZodError<T>, mapper?: (issue: $ZodIssue) => U): _FlattenedError<T, U>;
+node_modules/zod/v4/core/errors.d.ts:189:export declare function treeifyError<T>(error: $ZodError<T>): $ZodErrorTree<T>;
+node_modules/zod/v4/core/errors.d.ts:190:export declare function treeifyError<T, U>(error: $ZodError<T>, mapper?: (issue: $ZodIssue) => U): $ZodErrorTree<T, U>;
+node_modules/zod/v4/core/errors.d.ts:224:export declare function prettifyError(error: StandardSchemaV1.FailureResult): string;
+compile.cjs
+compile.d.cts
+compile.d.ts
+compile.js
+index.cjs
+index.d.cts
+index.d.ts
+index.js
+LICENSE
+locales
+mini
+package.json
+README.md
+src
+v3
+v4
+v4-mini
+[0m
+[0m$ [0msed -n '160,315p' node_modules/@noble/post-quantum/utils.d.ts; grep -n "export\|z\." node_modules/zod/index.d.ts | head -30; cat node_modules/zod/v4/core/errors.d.ts | sed -n '1,40p'
+* ```ts
+ * baswap64If(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]));
+ * ```
+ */
+export declare const baswap64If: <T extends ArrayBufferView>(arr: T) => T;
+/** Shared key-generation surface for signers and KEMs. */
+export type CryptoKeys = {
+    /** Optional metadata about the algorithm family or variant. */
+    info?: {
+        type?: string;
+    };
+    /** Public byte lengths for the exported key material. */
+    lengths: {
+        seed?: number;
+        publicKey?: number;
+        secretKey?: number;
+    };
+    /**
+     * Generate one secret/public keypair.
+     * @param seed - Optional seed bytes for deterministic key generation.
+     * @returns Fresh secret/public keypair.
+     */
+    keygen: (seed?: Uint8Array) => {
+        secretKey: Uint8Array<ArrayBuffer>;
+        publicKey: Uint8Array<ArrayBuffer>;
+    };
+    /**
+     * Derive one public key from a secret key.
+     * @param secretKey - Secret key bytes.
+     * @returns Public key bytes.
+     */
+    getPublicKey: (secretKey: Uint8Array) => Uint8Array<ArrayBuffer>;
+};
+/** Verification options shared by the signature APIs. */
+export type VerOpts = {
+    /** Optional application-defined context string. */
+    context?: Uint8Array;
+};
+/** Signing options shared by the signature APIs. */
+export type SigOpts = VerOpts & {
+    /** Optional extra entropy or `false` to disable randomized signing. */
+    extraEntropy?: Uint8Array | false;
+};
+/**
+ * Validates that an options bag is an object.
+ * Any non-null, non-array object that is not an ArrayBuffer view is accepted, whatever its
+ * prototype: class instances, null-prototype records and objects from other realms all work.
+ * Individual option keys are read with own-property semantics by {@link checkOptKeys}.
+ * @param opts - Options object to validate.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Validate that an options bag is an object.
+ * ```ts
+ * validateOpts({});
+ * ```
+ */
+export declare function validateOpts(opts: object): void;
+/** Keys accepted by `verify`. */
+export declare const VER_OPT_KEYS: readonly ['context'];
+/** Keys accepted by `sign`. */
+export declare const SIG_OPT_KEYS: readonly ['context', 'extraEntropy'];
+/**
+ * Rejects option keys the caller did not mean to set.
+ *
+ * Validating the types of known keys while ignoring unknown ones makes a typo
+ * indistinguishable from an omission, and for these options an omission is a
+ * security downgrade rather than a no-op: `{ ctx }` instead of `{ context }` signs
+ * with no domain separation, succeeds, and verifies for anyone who also supplies
+ * none. Nothing at any layer reports it. TypeScript catches this through excess
+ * property checks, so the exposure is JavaScript callers specifically.
+ *
+ * @param opts - Options object to check.
+ * @param allowed - The keys this call site accepts.
+ * Returns a frozen null-prototype snapshot built from own-property reads of the allowed keys, so
+ * later reads cannot fall through to a polluted prototype. Keys inherited from `Object.prototype`
+ * are ignored; known keys inherited from any other prototype throw.
+ * @throws If an unknown enumerable own key is present, or a known key is inherited from a
+ * prototype other than `Object.prototype`. {@link TypeError}
+ * @returns Sanitized snapshot of the known options.
+ * @example
+ * Accept a known option key. A key the list does not name, such as `ctx`, throws instead.
+ * ```ts
+ * import { checkOptKeys } from '@noble/post-quantum/utils.js';
+ * checkOptKeys({ context: new Uint8Array() }, ['context']);
+ * ```
+ */
+export declare function checkOptKeys<T extends object>(opts: T, allowed: readonly string[]): T;
+/**
+ * Validates common verification options.
+ * `context` itself is validated with `abytes(...)`, and individual algorithms may narrow support
+ * further after this shared options-object gate.
+ * @param opts - Verification options. See {@link VerOpts}.
+ * @param allowed - Keys this call site accepts. Defaults to {@link VER_OPT_KEYS}; surfaces that
+ * take extra keys, or take fewer, pass their own list.
+ * @throws On wrong argument types. {@link TypeError}
+ * @returns Frozen null-prototype snapshot of the validated options.
+ * @example
+ * Validate common verification options.
+ * ```ts
+ * validateVerOpts({ context: new Uint8Array([1]) });
+ * ```
+ */
+export declare function validateVerOpts<T extends VerOpts>(opts: T, allowed?: readonly string[]): T;
+/**
+ * Validates common signing options.
+ * `extraEntropy` is validated with `abytes(...)`; exact lengths and extra algorithm-specific
+ * restrictions are enforced later by callers.
+ * @param opts - Signing options. See {@link SigOpts}.
+ * @param allowed - Keys this call site accepts. Defaults to {@link SIG_OPT_KEYS}; surfaces that
+ * take extra keys, or take fewer, pass their own list.
+ * @throws On wrong argument types. {@link TypeError}
+ * @returns Frozen null-prototype snapshot of the validated options.
+ * @example
+ * Validate common signing options.
+ * ```ts
+ * validateSigOpts({ extraEntropy: new Uint8Array([1]) });
+ * ```
+ */
+export declare function validateSigOpts<T extends SigOpts>(opts: T, allowed?: readonly string[]): T;
+/** Generic signature interface with key generation, signing, and verification. */
+export type Signer = CryptoKeys & {
+    /** Public byte lengths for signatures and signing randomness. */
+    lengths: {
+        signRand?: number;
+        signature?: number;
+    };
+    /**
+     * Sign one message.
+     * @param msg - Message bytes to sign.
+     * @param secretKey - Secret key bytes.
+     * @param opts - Optional signing options.
+     * @returns Signature bytes.
+     */
+    sign: (msg: Uint8Array, secretKey: Uint8Array, opts?: SigOpts) => Uint8Array<ArrayBuffer>;
+    /**
+     * Verify one signature.
+     * @param sig - Signature bytes.
+     * @param msg - Signed message bytes.
+     * @param publicKey - Public key bytes.
+     * @param opts - Optional verification options.
+     * @returns `true` when the signature is valid, `false` when all inputs are well-formed but the
+     * signature check does not pass. Some implementations also treat malformed signature encodings as
+     * a verification failure and return `false`.
+     * @throws On malformed API arguments (including wrong-length fixed-size signatures or public
+     * keys) or unsupported verification options.
+     */
+    verify: (sig: Uint8Array, msg: Uint8Array, publicKey: Uint8Array, opts?: VerOpts) => boolean;
+};
+/** Generic key encapsulation mechanism interface. */
+export type KEM = CryptoKeys & {
+    /** Public byte lengths for ciphertexts and optional message randomness. */
+    lengths: {
+        cipherText?: number;
+        msg?: number;
+        msgRand?: number;
+    };
+2:export * from "./v4/classic/external.js";
+3:export { z, z as default };
+import type { $ZodCheck, $ZodStringFormats } from "./checks.js";
+import { $constructor } from "./core.js";
+import type { $ZodType } from "./schemas.js";
+import type { StandardSchemaV1 } from "./standard-schema.js";
+import * as util from "./util.js";
+export interface $ZodIssueBase {
+    readonly code?: string;
+    readonly input?: unknown;
+    readonly path: PropertyKey[];
+    readonly message: string;
+}
+export type $ZodInvalidTypeExpected = "string" | "number" | "int" | "boolean" | "bigint" | "symbol" | "undefined" | "null" | "never" | "void" | "date" | "array" | "object" | "tuple" | "record" | "map" | "set" | "file" | "nonoptional" | "nan" | "function" | (string & {});
+export interface $ZodIssueInvalidType<Input = unknown> extends $ZodIssueBase {
+    readonly code: "invalid_type";
+    readonly expected: $ZodInvalidTypeExpected;
+    readonly input?: Input;
+}
+export interface $ZodIssueTooBig<Input = unknown> extends $ZodIssueBase {
+    readonly code: "too_big";
+    readonly origin: "number" | "int" | "bigint" | "date" | "string" | "array" | "set" | "file" | (string & {});
+    readonly maximum: number | bigint;
+    readonly inclusive?: boolean;
+    readonly exact?: boolean;
+    readonly input?: Input;
+}
+export interface $ZodIssueTooSmall<Input = unknown> extends $ZodIssueBase {
+    readonly code: "too_small";
+    readonly origin: "number" | "int" | "bigint" | "date" | "string" | "array" | "set" | "file" | (string & {});
+    readonly minimum: number | bigint;
+    /** True if the allowable range includes the minimum */
+    readonly inclusive?: boolean;
+    /** True if the allowed value is fixed (e.g.` z.length(5)`), not a range (`z.minLength(5)`) */
+    readonly exact?: boolean;
+    readonly input?: Input;
+}
+export interface $ZodIssueInvalidStringFormat extends $ZodIssueBase {
+    readonly code: "invalid_format";
+    readonly format: $ZodStringFormats | (string & {});
+    readonly pattern?: string;
+    readonly input?: string;
+[0m
+[0m$ [0mmkdir -p src/lib migrations && grep -n "jsonb\|serializers" node_modules/@electric-sql/pglite/dist/interface-CnNdQWYm.d.ts | head -20
+486:declare const serializers: {
+562:declare const types$1_serializers: typeof serializers;
+565:  export { types$1_ABSTIME as ABSTIME, types$1_ACLITEM as ACLITEM, types$1_BIT as BIT, types$1_BOOL as BOOL, types$1_BPCHAR as BPCHAR, types$1_BYTEA as BYTEA, types$1_CHAR as CHAR, types$1_CID as CID, types$1_CIDR as CIDR, types$1_CIRCLE as CIRCLE, types$1_DATE as DATE, types$1_FLOAT4 as FLOAT4, types$1_FLOAT8 as FLOAT8, types$1_GTSVECTOR as GTSVECTOR, types$1_INET as INET, types$1_INT2 as INT2, types$1_INT4 as INT4, types$1_INT8 as INT8, types$1_INTERVAL as INTERVAL, types$1_JSON as JSON, types$1_JSONB as JSONB, types$1_MACADDR as MACADDR, types$1_MACADDR8 as MACADDR8, types$1_MONEY as MONEY, types$1_NUMERIC as NUMERIC, types$1_OID as OID, types$1_PATH as PATH, types$1_PG_DEPENDENCIES as PG_DEPENDENCIES, types$1_PG_LSN as PG_LSN, types$1_PG_NDISTINCT as PG_NDISTINCT, types$1_PG_NODE_TREE as PG_NODE_TREE, types$1_POLYGON as POLYGON, type types$1_Parser as Parser, types$1_REFCURSOR as REFCURSOR, types$1_REGCLASS as REGCLASS, types$1_REGCONFIG as REGCONFIG, types$1_REGDICTIONARY as REGDICTIONARY, types$1_REGNAMESPACE as REGNAMESPACE, types$1_REGOPER as REGOPER, types$1_REGOPERATOR as REGOPERATOR, types$1_REGPROC as REGPROC, types$1_REGPROCEDURE as REGPROCEDURE, types$1_REGROLE as REGROLE, types$1_REGTYPE as REGTYPE, types$1_RELTIME as RELTIME, types$1_SMGR as SMGR, type types$1_Serializer as Serializer, types$1_TEXT as TEXT, types$1_TID as TID, types$1_TIME as TIME, types$1_TIMESTAMP as TIMESTAMP, types$1_TIMESTAMPTZ as TIMESTAMPTZ, types$1_TIMETZ as TIMETZ, types$1_TINTERVAL as TINTERVAL, types$1_TSQUERY as TSQUERY, types$1_TSVECTOR as TSVECTOR, types$1_TXID_SNAPSHOT as TXID_SNAPSHOT, type types$1_TypeHandler as TypeHandler, type types$1_TypeHandlers as TypeHandlers, types$1_UUID as UUID, types$1_VARBIT as VARBIT, types$1_VARCHAR as VARCHAR, types$1_XID as XID, types$1_XML as XML, types$1_arrayParser as arrayParser, types$1_arraySerializer as arraySerializer, types$1_parseType as parseType, types$1_parsers as parsers, types$1_serializers as serializers, types$1_types as types };
+570:    serializers: Record<number | string, Serializer>;
+638:     * We extract these from the database then create the serializers/parsers for
+1044:    serializers?: SerializerOptions;
+1109:    serializers?: SerializerOptions;
+[0m
+I will scaffold the migration directory and inspect the installed PGlite serialization/types to confirm query result shapes and JSONB behavior before implementing the lib modules.
+[0m← [0mWrite src/lib/canonical.ts
+Wrote file successfully.
+[0m
+[0m← [0mWrite src/lib/crypto.ts
+Wrote file successfully.
+[0m
+[0m← [0mWrite src/lib/validate.ts
+Wrote file successfully.
+[0m
+[0m← [0mWrite src/lib/schema.ts
+Wrote file successfully.
+[0m
+[0m$ [0mAGENTGUARD_TEST=1 npx tsx -e 'import { PGlite } from "@electric-sql/pglite"; const p = new PGlite(); await p.waitReady; const r = await p.query("SELECT 1 as x, $1::jsonb as j", [JSON.stringify({a:1})]); console.log(JSON.stringify(r)); const t = await p.query("CREATE TABLE t(a int)"); console.log("create", JSON.stringify(t)); const i = await p.query("INSERT INTO t VALUES (1),(2)"); console.log("insert", JSON.stringify(i)); const s = await p.query("SELECT * FROM t"); console.log("select", JSON.stringify(s)); await p.close();'
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+Error: Transform failed with 6 errors:
+/eval.ts:1:71: ERROR: Top-level await is currently not supported with the "cjs" output format
+/eval.ts:1:100: ERROR: Top-level await is currently not supported with the "cjs" output format
+/eval.ts:1:215: ERROR: Top-level await is currently not supported with the "cjs" output format
+/eval.ts:1:307: ERROR: Top-level await is currently not supported with the "cjs" output format
+/eval.ts:1:406: ERROR: Top-level await is currently not supported with the "cjs" output format
+...
+    at failureErrorWithLog (/home/debasishdash/AgentGuard-OpenCode/node_modules/esbuild/lib/main.js:1752:15)
+    at /home/debasishdash/AgentGuard-OpenCode/node_modules/esbuild/lib/main.js:1019:50
+    at responseCallbacks.<computed> (/home/debasishdash/AgentGuard-OpenCode/node_modules/esbuild/lib/main.js:886:9)
+    at handleIncomingPacket (/home/debasishdash/AgentGuard-OpenCode/node_modules/esbuild/lib/main.js:941:12)
+    at Socket.readFromStdout (/home/debasishdash/AgentGuard-OpenCode/node_modules/esbuild/lib/main.js:864:7)
+    at Socket.emit (node:events:524:28)
+    at addChunk (node:internal/streams/readable:561:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    at Readable.push (node:internal/streams/readable:392:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:191:23) {
+  errors: [
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 71,
+        file: '/eval.ts',
+        length: 5,
+        line: 1,
+        lineText: 'import { PGlite } from "@electric-sql/pglite"; const p = new PGlite(); await p.waitReady; const r = await p.query("SELECT 1 as x, $1::jsonb as j", [JSON.stringify({a:1})]); console.log(JSON.stringify(r)); const t = await p.query("CREATE TABLE t(a int)"); console.log("create", JSON.stringify(t)); const i = await p.query("INSERT INTO t VALUES (1),(2)"); console.log("insert", JSON.stringify(i)); const s = await p.query("SELECT * FROM t"); console.log("select", JSON.stringify(s)); await p.close();',
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Top-level await is currently not supported with the "cjs" output format'
+    },
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 100,
+        file: '/eval.ts',
+        length: 5,
+        line: 1,
+        lineText: 'import { PGlite } from "@electric-sql/pglite"; const p = new PGlite(); await p.waitReady; const r = await p.query("SELECT 1 as x, $1::jsonb as j", [JSON.stringify({a:1})]); console.log(JSON.stringify(r)); const t = await p.query("CREATE TABLE t(a int)"); console.log("create", JSON.stringify(t)); const i = await p.query("INSERT INTO t VALUES (1),(2)"); console.log("insert", JSON.stringify(i)); const s = await p.query("SELECT * FROM t"); console.log("select", JSON.stringify(s)); await p.close();',
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Top-level await is currently not supported with the "cjs" output format'
+    },
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 215,
+        file: '/eval.ts',
+        length: 5,
+        line: 1,
+        lineText: 'import { PGlite } from "@electric-sql/pglite"; const p = new PGlite(); await p.waitReady; const r = await p.query("SELECT 1 as x, $1::jsonb as j", [JSON.stringify({a:1})]); console.log(JSON.stringify(r)); const t = await p.query("CREATE TABLE t(a int)"); console.log("create", JSON.stringify(t)); const i = await p.query("INSERT INTO t VALUES (1),(2)"); console.log("insert", JSON.stringify(i)); const s = await p.query("SELECT * FROM t"); console.log("select", JSON.stringify(s)); await p.close();',
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Top-level await is currently not supported with the "cjs" output format'
+    },
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 307,
+        file: '/eval.ts',
+        length: 5,
+        line: 1,
+        lineText: 'import { PGlite } from "@electric-sql/pglite"; const p = new PGlite(); await p.waitReady; const r = await p.query("SELECT 1 as x, $1::jsonb as j", [JSON.stringify({a:1})]); console.log(JSON.stringify(r)); const t = await p.query("CREATE TABLE t(a int)"); console.log("create", JSON.stringify(t)); const i = await p.query("INSERT INTO t VALUES (1),(2)"); console.log("insert", JSON.stringify(i)); const s = await p.query("SELECT * FROM t"); console.log("select", JSON.stringify(s)); await p.close();',
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Top-level await is currently not supported with the "cjs" output format'
+    },
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 406,
+        file: '/eval.ts',
+        length: 5,
+        line: 1,
+        lineText: 'import { PGlite } from "@electric-sql/pglite"; const p = new PGlite(); await p.waitReady; const r = await p.query("SELECT 1 as x, $1::jsonb as j", [JSON.stringify({a:1})]); console.log(JSON.stringify(r)); const t = await p.query("CREATE TABLE t(a int)"); console.log("create", JSON.stringify(t)); const i = await p.query("INSERT INTO t VALUES (1),(2)"); console.log("insert", JSON.stringify(i)); const s = await p.query("SELECT * FROM t"); console.log("select", JSON.stringify(s)); await p.close();',
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Top-level await is currently not supported with the "cjs" output format'
+    },
+    {
+      detail: undefined,
+      id: '',
+      location: {
+        column: 482,
+        file: '/eval.ts',
+        length: 5,
+        line: 1,
+        lineText: 'import { PGlite } from "@electric-sql/pglite"; const p = new PGlite(); await p.waitReady; const r = await p.query("SELECT 1 as x, $1::jsonb as j", [JSON.stringify({a:1})]); console.log(JSON.stringify(r)); const t = await p.query("CREATE TABLE t(a int)"); console.log("create", JSON.stringify(t)); const i = await p.query("INSERT INTO t VALUES (1),(2)"); console.log("insert", JSON.stringify(i)); const s = await p.query("SELECT * FROM t"); console.log("select", JSON.stringify(s)); await p.close();',
+        namespace: '',
+        suggestion: ''
+      },
+      notes: [],
+      pluginName: '',
+      text: 'Top-level await is currently not supported with the "cjs" output format'
+    }
+  ],
+  warnings: []
+}
+
+Node.js v20.20.2
+[0m
+[0m$ [0mAGENTGUARD_TEST=1 npx tsx -e 'import { PGlite } from "@electric-sql/pglite"; void (async () => { const p = new PGlite(); await p.waitReady; const r = await p.query("SELECT 1 as x, $1::jsonb as j", [JSON.stringify({a:1})]); console.log(JSON.stringify(r)); const t = await p.query("CREATE TABLE t(a int)"); console.log("create", JSON.stringify(t)); const i = await p.query("INSERT INTO t VALUES (1),(2)"); console.log("insert", JSON.stringify(i)); const s = await p.query("SELECT * FROM t"); console.log("select", JSON.stringify(s)); await p.close(); })();'
+{"rows":[{"x":1,"j":{"a":1}}],"fields":[{"name":"x","dataTypeID":23},{"name":"j","dataTypeID":3802}],"command":"SELECT","affectedRows":0,"rowCount":1}
+create {"rows":[],"fields":[],"command":"CREATE","affectedRows":0}
+insert {"rows":[],"fields":[],"command":"INSERT","affectedRows":2,"rowCount":2}
+select {"rows":[{"a":1},{"a":2}],"fields":[{"name":"a","dataTypeID":23}],"command":"SELECT","affectedRows":0,"rowCount":2}
+[0m
+[0m← [0mWrite src/lib/db.ts
+Wrote file successfully.
+[0m
+[0m← [0mEdit src/lib/db.ts
+Index: /home/debasishdash/AgentGuard-OpenCode/src/lib/db.ts
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/src/lib/db.ts
++++ /home/debasishdash/AgentGuard-OpenCode/src/lib/db.ts
+@@ -33,8 +33,9 @@
+   }>;
+   exec(sql: string): Promise<unknown>;
+   transaction<T>(fn: (tx: PGliteTx) => Promise<T>): Promise<T>;
+   close(): Promise<void>;
++  readonly closed: boolean;
+ };
+ 
+ type PGliteTx = {
+   query<T>(sql: string, params?: unknown[]): Promise<{
+
+[0m
+[0m$ [0mnpx tsx -e 'import { SCHEMA_SQL } from "./src/lib/schema.ts"; import { writeFileSync } from "node:fs"; writeFileSync("migrations/001_init.sql", SCHEMA_SQL);' && wc -l migrations/001_init.sql
+192 migrations/001_init.sql
+[0m
+[0m$ [0mnpm run lint
+> agentguard@0.1.0 lint
+> tsc --noEmit
+[0m
+[0m← [0mWrite tests/crypto.test.ts
+Wrote file successfully.
+[0m
+[0m← [0mEdit tests/crypto.test.ts
+Index: /home/debasishdash/AgentGuard-OpenCode/tests/crypto.test.ts
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/tests/crypto.test.ts
++++ /home/debasishdash/AgentGuard-OpenCode/tests/crypto.test.ts
+@@ -91,9 +91,11 @@
+ test("hybrid ML-DSA-65 + Ed25519 signing and verification", () => {
+   const pair = generateHybridKeyPair();
+   assert.equal(pair.publicKeys.ed25519, pair.publicKey.ed25519);
+   assert.equal(pair.privateKeys.mlDsa65, pair.privateKey.mlDsa65);
+-  assert.equal(pair.publicKeys.ed25519, generateSigningKeyMaterial().publicKey.ed25519.length > 0 ? pair.publicKeys.ed25519 : "");
++  const generated = generateSigningKeyMaterial();
++  assert.equal(Object.keys(generated.publicKeys).sort().join(","), "ed25519,mlDsa65");
++  assert.equal(verifyHybrid({ a: 1 }, signHybrid({ a: 1 }, generated), generated), true);
+ 
+   const message = {
+     action: "issue_refund",
+     amount: 500,
+
+[0m
+[0m← [0mWrite tests/db.test.ts
+Wrote file successfully.
+[0m
+[0m$ [0mnpm run lint
+> agentguard@0.1.0 lint
+> tsc --noEmit
+[0m
+[0m$ [0mnpm test
+> agentguard@0.1.0 test
+> AGENTGUARD_TEST=1 tsx --test tests/*.test.ts
+
+TAP version 13
+# Subtest: canonicalize sorts keys deterministically and preserves array order
+ok 1 - canonicalize sorts keys deterministically and preserves array order
+  ---
+  duration_ms: 2.092537
+  ...
+# Subtest: canonicalize omits undefined object properties and rejects non-finite numbers
+ok 2 - canonicalize omits undefined object properties and rejects non-finite numbers
+  ---
+  duration_ms: 0.832288
+  ...
+# Subtest: canonicalBytes and hashes produce known vectors
+ok 3 - canonicalBytes and hashes produce known vectors
+  ---
+  duration_ms: 3.748085
+  ...
+# Subtest: random and encoding helpers behave correctly
+ok 4 - random and encoding helpers behave correctly
+  ---
+  duration_ms: 0.90761
+  ...
+# Subtest: hybrid ML-DSA-65 + Ed25519 signing and verification
+ok 5 - hybrid ML-DSA-65 + Ed25519 signing and verification
+  ---
+  duration_ms: 182.158085
+  ...
+# Subtest: API keys are hashed, prefixed and verified in constant time
+ok 6 - API keys are hashed, prefixed and verified in constant time
+  ---
+  duration_ms: 1.108882
+  ...
+# Subtest: AES-256-GCM envelope encryption round trips and detects tampering
+ok 7 - AES-256-GCM envelope encryption round trips and detects tampering
+  ---
+  duration_ms: 2.052112
+  ...
+# Subtest: master key parsing enforces exactly 32 bytes
+ok 8 - master key parsing enforces exactly 32 bytes
+  ---
+  duration_ms: 0.274578
+  ...
+# Subtest: migration SQL matches migrations/001_init.sql and is idempotent
+ok 9 - migration SQL matches migrations/001_init.sql and is idempotent
+  ---
+  duration_ms: 2142.438549
+  ...
+# Subtest: insert, select, one and JSONB round-trip tenant, agent and mandate
+ok 10 - insert, select, one and JSONB round-trip tenant, agent and mandate
+  ---
+  duration_ms: 1170.568114
+  ...
+# Subtest: unique constraints reject duplicate tenant slugs and agent API key hashes
+ok 11 - unique constraints reject duplicate tenant slugs and agent API key hashes
+  ---
+  duration_ms: 1158.495859
+  ...
+# Subtest: transactions commit on success and roll back on error
+ok 12 - transactions commit on success and roll back on error
+  ---
+  duration_ms: 1174.494464
+  ...
+# Subtest: authorization replay uniqueness and JSONB default arrays work
+ok 13 - authorization replay uniqueness and JSONB default arrays work
+  ---
+  duration_ms: 1219.345679
+  ...
+# Subtest: package.json defines the AgentGuard scaffold and scripts
+ok 14 - package.json defines the AgentGuard scaffold and scripts
+  ---
+  duration_ms: 0.832326
+  ...
+# Subtest: globals.css contains the institutional light-theme tokens
+ok 15 - globals.css contains the institutional light-theme tokens
+  ---
+  duration_ms: 0.339157
+  ...
+# Subtest: globals.css defines the shared console component classes
+ok 16 - globals.css defines the shared console component classes
+  ---
+  duration_ms: 0.472866
+  ...
+# Subtest: app shell renders the milestone 1 console content
+ok 17 - app shell renders the milestone 1 console content
+  ---
+  duration_ms: 0.352309
+  ...
+# Subtest: env example exposes only empty placeholders and the sandbox opt-in
+ok 18 - env example exposes only empty placeholders and the sandbox opt-in
+  ---
+  duration_ms: 0.168718
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7286.513367
+[0m
+[0m$ [0mnpm run build
+> agentguard@0.1.0 build
+> next build
+
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+   ▲ Next.js 15.5.9
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1112ms
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/5) ...
+   Generating static pages (1/5) 
+   Generating static pages (2/5) 
+   Generating static pages (3/5) 
+ ✓ Generating static pages (5/5)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    7.64 kB         110 kB
+├ ○ /_not-found                            990 B         103 kB
+└ ○ /icon.svg                                0 B            0 B
++ First Load JS shared by all             102 kB
+  ├ chunks/255-cb395327542b56ef.js       45.9 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)           1.9 kB
+
+
+○  (Static)  prerendered as static content
+[0m
+[0m$ [0mAGENTGUARD_TEST=1 npx tsx -e 'import { AuthorizeRequestSchema, MandateInputSchema, KillSwitchInputSchema, parseOrThrow, formatZodError, ApprovalDecisionSchema, ReceiptVerifyRequestSchema } from "./src/lib/validate.ts"; const a = parseOrThrow(AuthorizeRequestSchema, { request_id: "req_12345678", action: "issue_refund", amount: 100 }); console.log(a); const m = parseOrThrow(MandateInputSchema, { agent_id: "a1", name: "M", allowed_actions: ["issue_refund"], per_txn_cap: 100, daily_cap: 1000, approval_threshold: 500, require_human_actions: [], risk_tier: "MEDIUM" }); console.log(m.status, m.allowed_rails); console.log(parseOrThrow(ApprovalDecisionSchema, { approval_id: "ap1", decision: "approve" })); console.log(parseOrThrow(ReceiptVerifyRequestSchema, { receipt: "abc" })); try { parseOrThrow(KillSwitchInputSchema, { active: true, scope: "agent" }); } catch (e) { console.log((e as Error).message); }'
+{
+  request_id: 'req_12345678',
+  action: 'issue_refund',
+  amount: 100,
+  currency: 'INR'
+}
+/home/debasishdash/AgentGuard-OpenCode/src/lib/validate.ts:330
+    throw new ValidationError(message, result.error.issues);
+    ^
+
+
+ValidationError: name: name must be at least 2 characters
+    at parseOrThrow (/home/debasishdash/AgentGuard-OpenCode/src/lib/validate.ts:330:11)
+    at [eval]:4:44
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:118:14
+    at [eval]-wrapper:6:24
+    at runScript (node:internal/process/execution:101:62)
+    at asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:11) {
+  issues: [
+    {
+      origin: 'string',
+      code: 'too_small',
+      minimum: 2,
+      inclusive: true,
+      path: [ 'name' ],
+      message: 'name must be at least 2 characters'
+    }
+  ]
+}
+
+Node.js v20.20.2
+[0m
+[0m$ [0mpython3 - <<'PY'
+from pathlib import Path
+p=Path('src/lib/validate.ts')
+s=p.read_text()
+s=s.replace('const ACTION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;\nconst RAIL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;','const ACTION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/@ -]*$/;\nconst RAIL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/ -]*$/;')
+s=s.replace('.min(2, "name must be at least 2 characters")\n      .max(80, "name must be at most 80 characters")','.min(1, "name is required")\n      .max(80, "name must be at most 80 characters")')
+s=s.replace('.min(2, "name must be at least 2 characters")\n      .max(120, "name must be at most 120 characters")','.min(1, "name is required")\n      .max(120, "name must be at most 120 characters")')
+p.write_text(s)
+p=Path('src/lib/canonical.ts')
+s=p.read_text()
+s=s.replace('\ntype Primitive = string | number | boolean | null;\n','\n')
+s=s.replace('\nexport function canonicalizePrimitive(value: Primitive): string {\n  return canonicalize(value);\n}\n','\n')
+p.write_text(s)
+PY
+npm run lint && npm test | tail -25
+> agentguard@0.1.0 lint
+> tsc --noEmit
+
+  ...
+# Subtest: globals.css defines the shared console component classes
+ok 16 - globals.css defines the shared console component classes
+  ---
+  duration_ms: 0.732489
+  ...
+# Subtest: app shell renders the milestone 1 console content
+ok 17 - app shell renders the milestone 1 console content
+  ---
+  duration_ms: 0.558852
+  ...
+# Subtest: env example exposes only empty placeholders and the sandbox opt-in
+ok 18 - env example exposes only empty placeholders and the sandbox opt-in
+  ---
+  duration_ms: 0.278672
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6759.388641
+[0m
+[0m$ [0mgit status --short
+?? logs/prompt-02.log
+?? migrations/
+?? prompts/03-engine-runtime-seed.md
+?? src/lib/
+?? tests/crypto.test.ts
+?? tests/db.test.ts
+[0m
+[0m$ [0mnpm run build >/tmp/agentguard-build.log 2>&1; code=$?; tail -20 /tmp/agentguard-build.log; exit $code
+Generating static pages (0/5) ...
+   Generating static pages (1/5) 
+   Generating static pages (2/5) 
+   Generating static pages (3/5) 
+ ✓ Generating static pages (5/5)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    7.64 kB         110 kB
+├ ○ /_not-found                            990 B         103 kB
+└ ○ /icon.svg                                0 B            0 B
++ First Load JS shared by all             102 kB
+  ├ chunks/255-cb395327542b56ef.js       45.9 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)           1.9 kB
+
+
+○  (Static)  prerendered as static content
+[0m
+## Milestone 2 complete
+
+**Files added**
+- `src/lib/canonical.ts` — `canonicalize`, `canonicalBytes`, `sha256Hex`, `sha3_256Hex`
+- `src/lib/crypto.ts` — hybrid Ed25519 + ML-DSA-65 signing, API keys, AES-256-GCM envelopes, random/base64/constant-time helpers
+- `src/lib/validate.ts` — Zod v4 schemas, types, action constants, `parseOrThrow`, `formatZodError`
+- `src/lib/schema.ts` — `SCHEMA_SQL`
+- `migrations/001_init.sql` — exact copy of `SCHEMA_SQL`
+- `src/lib/db.ts` — lazy PGlite/Postgres adapter
+- `tests/crypto.test.ts`, `tests/db.test.ts`
+
+**Key exported APIs**
+- Canonical: `canonicalize(value)`, `canonicalBytes(value)`, `sha256Hex(valueOrString)`, `sha3_256Hex(valueOrString)`
+- Crypto: `generateHybridKeyPair`, `generateSigningKeyMaterial`, `signHybrid`, `verifyHybrid`, `generateApiKey`, `hashApiKey`, `verifyApiKey`, `parseMasterKey`, `encryptSecret`, `decryptSecret`, `generateMasterKey`, `randomBytes`, `randomHex`, `randomId`, `base64Encode`, `base64Decode`, `constantTimeEqual`; types `HybridKeyPair`, `HybridPublicKey`, `HybridPrivateKey`, `HybridSignature`, `SecretEnvelope`, `ApiKeyMaterial`
+- Validation: `AuthorizeRequestSchema`, `AgentInputSchema`, `MandateInputSchema`, `ApprovalDecisionSchema`, `KillSwitchInputSchema`, `RotateKeyInputSchema`, `ReceiptVerifyRequestSchema`, `DecisionActionSchema`, `SENSITIVE_ACTIONS`, `DEMO_ACTIONS`, `MAX_AMOUNT_INR`, `ValidationError`, `parseOrThrow`, `formatZodError` + inferred types
+- DB: `getDb`, `query`, `one`, `tx`, `migrate`, `resetForTests`, `closeDb`, `isPg`, `json`, `parseJson`
+
+**Schema tables**
+`tenants`, `tenant_secrets`, `agents`, `mandates`, `authorizations`, `approvals`, `audit_events`, `receipts`, `nonces`, `kill_switches`, `daily_velocity` (+ indexes and active kill-switch partial unique indexes).
+
+**Verification**
+- `npm test`: **18 passed, 0 failed** (8 crypto, 5 db, 5 existing scaffold)
+- `npm run lint`: passed
+- `npm run build`: passed
+
+**Engine milestone notes**
+DB layer is lazy-server-only, unified `$n` params with JSONB via `json()`/`parseJson()`, transaction-safe `tx({ query, one })`, and `AGENTGUARD_TEST=1` in-memory PGlite isolation. Next milestone can build mandate verification against `payload_hash`/hybrid `signature`, deterministic auth decisions with `reasons`, atomic `daily_velocity` row updates, audit hash-chain fields (`prev_hash`, `entry_hash`, `sha3_hash`), and receipt hybrid signatures.
