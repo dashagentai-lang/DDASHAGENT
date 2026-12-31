@@ -14,17 +14,20 @@ import {
   type Tenant,
 } from "./tenant.js";
 import { ensureSandboxTenant } from "./seed.js";
+import { isStrictProduction } from "./config.js";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export class AccessError extends Error {
   readonly status: number;
+  readonly code: string;
 
-  constructor(message: string, status = 401) {
+  constructor(message: string, status = 401, code = "UNAUTHORIZED") {
     super(message);
     this.name = "AccessError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -32,6 +35,7 @@ export type ViewerCookie = {
   name: typeof OWNER_COOKIE | typeof SANDBOX_COOKIE;
   value: string;
   maxAge: number;
+  secure?: boolean;
 };
 
 export type Viewer = {
@@ -103,10 +107,24 @@ export function isPublicSandboxMode(): boolean {
   const flag = process.env.AGENTGUARD_PUBLIC_SANDBOX?.trim();
   if (flag === "1") return true;
   if (flag === "0") return false;
-  return process.env.NODE_ENV === "production";
+  return process.env.NODE_ENV === "production" || isStrictProduction();
 }
 
-async function getOrCreateOwnerTenant(): Promise<Tenant> {
+export function isSecureRequest(request: Request): boolean {
+  if (process.env.NODE_ENV === "production") return true;
+  const forwarded = request.headers.get("x-forwarded-proto");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim().toLowerCase();
+    if (first === "https") return true;
+  }
+  try {
+    return new URL(request.url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export async function getOrCreateOwnerTenant(): Promise<Tenant> {
   return ensureTenant({
     slug: OWNER_TENANT_SLUG,
     name: "BFSI Workspace",
@@ -118,7 +136,7 @@ export async function resolveViewer(request: Request): Promise<Viewer> {
   const ownerSession = await getOwnerSession(request);
   if (ownerSession) {
     const tenant = await getTenantById(ownerSession.tenantId);
-    if (tenant) {
+    if (tenant && tenant.kind === "owner") {
       return { tenant, isOwner: true };
     }
   }
@@ -138,8 +156,20 @@ export async function resolveViewer(request: Request): Promise<Viewer> {
         name: SANDBOX_COOKIE,
         value: sandboxId,
         maxAge: SANDBOX_TTL_SECONDS,
+        secure: isSecureRequest(request),
       },
     };
+  }
+
+  if (
+    process.env.AGENTGUARD_PUBLIC_SANDBOX?.trim() === "0" &&
+    (process.env.NODE_ENV === "production" || isStrictProduction())
+  ) {
+    throw new AccessError(
+      "Owner sign-in is required for this workspace",
+      401,
+      "OWNER_LOGIN_REQUIRED",
+    );
   }
 
   const tenant = await getOrCreateOwnerTenant();
@@ -153,6 +183,7 @@ function cookieSecure(): boolean {
 export function attachSandboxCookie(
   response: NextResponse,
   sandboxId: string,
+  secure = cookieSecure(),
 ): NextResponse {
   response.cookies.set({
     name: SANDBOX_COOKIE,
@@ -161,7 +192,7 @@ export function attachSandboxCookie(
     sameSite: "lax",
     path: "/",
     maxAge: SANDBOX_TTL_SECONDS,
-    secure: cookieSecure(),
+    secure,
   });
   return response;
 }
@@ -170,6 +201,7 @@ export function attachOwnerCookie(
   response: NextResponse,
   token: string,
   maxAge = OWNER_SESSION_TTL_SECONDS,
+  secure = cookieSecure(),
 ): NextResponse {
   response.cookies.set({
     name: OWNER_COOKIE,
@@ -178,7 +210,24 @@ export function attachOwnerCookie(
     sameSite: "lax",
     path: "/",
     maxAge,
-    secure: cookieSecure(),
+    secure,
+  });
+  return response;
+}
+
+export function clearOwnerCookie(
+  response: NextResponse,
+  secure = cookieSecure(),
+): NextResponse {
+  response.cookies.set({
+    name: OWNER_COOKIE,
+    value: "",
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+    expires: new Date(0),
+    secure,
   });
   return response;
 }
@@ -196,13 +245,14 @@ export function attachViewerCookies(
       sameSite: "lax",
       path: "/",
       maxAge: viewer.setCookie.maxAge,
-      secure: cookieSecure(),
+      secure: viewer.setCookie.secure ?? cookieSecure(),
     });
   } else if (viewer.setCookie.name === OWNER_COOKIE) {
     attachOwnerCookie(
       response,
       viewer.setCookie.value,
       viewer.setCookie.maxAge,
+      viewer.setCookie.secure ?? cookieSecure(),
     );
   }
   return response;

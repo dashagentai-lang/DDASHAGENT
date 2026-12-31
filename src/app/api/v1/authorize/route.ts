@@ -8,6 +8,7 @@ import { claimNonce } from "@/lib/nonces";
 import {
   applyViewerCookies,
   errorResponse,
+  guardSameOrigin,
   handleRouteError,
   jsonResponse,
   readJson,
@@ -140,6 +141,8 @@ async function authorizeWithViewer(
   request: Request,
   body: AuthorizeRequest,
 ): Promise<NextResponse> {
+  const originError = guardSameOrigin(request);
+  if (originError) return originError;
   const viewer = await requireViewer(request);
   const respond = (response: NextResponse): NextResponse =>
     applyViewerCookies(response, viewer);

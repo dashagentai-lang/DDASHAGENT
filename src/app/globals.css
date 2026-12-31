@@ -436,6 +436,16 @@ p {
   color: var(--muted);
 }
 
+.sidebar__auth {
+  margin-top: 8px;
+  text-align: right;
+}
+
+.sidebar__auth-link {
+  font-size: 11px;
+  padding: 2px 4px;
+}
+
 /* ------------------------------------------------------------------ */
 /* Main + topbar                                                       */
 /* ------------------------------------------------------------------ */

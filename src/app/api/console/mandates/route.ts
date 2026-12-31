@@ -3,6 +3,7 @@ import { checkConsoleRateLimit, consoleActor } from "@/lib/console";
 import {
   applyViewerCookies,
   errorResponse,
+  guardSameOrigin,
   handleRouteError,
   jsonResponse,
   readJson,
@@ -82,6 +83,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const originError = guardSameOrigin(request);
+    if (originError) return originError;
     const viewer = await requireViewer(request);
     const limit = checkConsoleRateLimit(viewer, "mandates:create", "write");
     if (!limit.ok) {

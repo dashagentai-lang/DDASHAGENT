@@ -75,10 +75,37 @@ export function resetRateLimits(): void {
   requestCounter = 0;
 }
 
+function envLimit(name: string, fallback: number): number {
+  const raw = process.env[name]?.trim();
+  if (!raw) return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 1) return fallback;
+  return Math.floor(parsed);
+}
+
 export const RATE_LIMITS = {
-  authorize: { limit: 120, windowMs: 60_000 },
-  verifyReceipt: { limit: 60, windowMs: 60_000 },
-  status: { limit: 120, windowMs: 60_000 },
-  consoleRead: { limit: 300, windowMs: 60_000 },
-  consoleWrite: { limit: 120, windowMs: 60_000 },
+  authorize: {
+    limit: envLimit("AGENTGUARD_RATE_LIMIT_AUTHORIZE", 120),
+    windowMs: 60_000,
+  },
+  verifyReceipt: {
+    limit: envLimit("AGENTGUARD_RATE_LIMIT_VERIFY_RECEIPT", 60),
+    windowMs: 60_000,
+  },
+  status: {
+    limit: envLimit("AGENTGUARD_RATE_LIMIT_STATUS", 120),
+    windowMs: 60_000,
+  },
+  consoleRead: {
+    limit: envLimit("AGENTGUARD_RATE_LIMIT_CONSOLE_READ", 300),
+    windowMs: 60_000,
+  },
+  consoleWrite: {
+    limit: envLimit("AGENTGUARD_RATE_LIMIT_CONSOLE_WRITE", 120),
+    windowMs: 60_000,
+  },
+  ownerLogin: {
+    limit: envLimit("AGENTGUARD_RATE_LIMIT_OWNER_LOGIN", 10),
+    windowMs: 60_000,
+  },
 } as const;

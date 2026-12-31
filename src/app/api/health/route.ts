@@ -1,3 +1,4 @@
+import { getRuntimeMode } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { errorResponse, jsonResponse } from "@/lib/http";
 
@@ -13,6 +14,7 @@ export async function GET() {
       service: "agentguard",
       version: "0.1.0",
       db: db.kind,
+      mode: getRuntimeMode(),
       time: new Date().toISOString(),
     });
   } catch (error) {

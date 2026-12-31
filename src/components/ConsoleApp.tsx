@@ -21,6 +21,7 @@ import {
   ConfirmModal,
   ErrorCard,
   LoadingBlock,
+  Modal,
   SkeletonCards,
 } from "./console/ui";
 import type {
@@ -95,6 +96,10 @@ export function ConsoleApp() {
   const [killReason, setKillReason] = useState("");
   const [killPending, setKillPending] = useState(false);
   const [killError, setKillError] = useState<string | null>(null);
+  const [ownerModalOpen, setOwnerModalOpen] = useState(false);
+  const [ownerSecret, setOwnerSecret] = useState("");
+  const [ownerPending, setOwnerPending] = useState(false);
+  const [ownerError, setOwnerError] = useState<string | null>(null);
 
   const notify = useCallback<Notify>((message, tone = "info") => {
     setToast({ id: Date.now() + Math.random(), message, tone });
@@ -140,6 +145,36 @@ export function ConsoleApp() {
   const navigate = useCallback((page: PageKey) => {
     setActivePage(page);
   }, []);
+
+  const openOwnerSignIn = () => {
+    setOwnerSecret("");
+    setOwnerError(null);
+    setOwnerModalOpen(true);
+  };
+
+  const submitOwnerSignIn = async () => {
+    if (ownerPending || !ownerSecret) return;
+    setOwnerPending(true);
+    setOwnerError(null);
+    try {
+      await apiPost<{ ok: true; owner: boolean }>("/api/auth/owner", {
+        secret: ownerSecret,
+      });
+      window.location.reload();
+    } catch (error) {
+      setOwnerError(errorMessage(error));
+      setOwnerPending(false);
+    }
+  };
+
+  const signOut = async () => {
+    try {
+      await apiPost<{ ok: true }>("/api/auth/logout");
+      window.location.reload();
+    } catch (error) {
+      notify(errorMessage(error), "error");
+    }
+  };
 
   const openKillModal = () => {
     if (!overview) return;
@@ -296,6 +331,25 @@ export function ConsoleApp() {
               <span className="sidebar__version mono">v0.1.0</span>
             </div>
           </div>
+          <div className="sidebar__auth">
+            {viewer?.isOwner ? (
+              <button
+                type="button"
+                className="link-btn sidebar__auth-link"
+                onClick={() => void signOut()}
+              >
+                Sign out
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="link-btn sidebar__auth-link"
+                onClick={openOwnerSignIn}
+              >
+                Owner sign in
+              </button>
+            )}
+          </div>
         </div>
       </aside>
 
@@ -451,6 +505,66 @@ export function ConsoleApp() {
           ) : null}
         </main>
       </div>
+
+      {ownerModalOpen ? (
+        <Modal
+          title="Owner sign in"
+          onClose={() => {
+            if (!ownerPending) {
+              setOwnerModalOpen(false);
+              setOwnerError(null);
+              setOwnerSecret("");
+            }
+          }}
+          closeDisabled={ownerPending}
+          footer={
+            <>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => setOwnerModalOpen(false)}
+                disabled={ownerPending}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => void submitOwnerSignIn()}
+                disabled={ownerPending || !ownerSecret}
+              >
+                {ownerPending ? "Signing in…" : "Sign in as owner"}
+              </button>
+            </>
+          }
+        >
+          <p className="modal__desc">
+            Enter the owner secret configured for this deployment. It is
+            exchanged for an HttpOnly owner session cookie; the secret itself is
+            never stored in the browser or returned by the API.
+          </p>
+          <div className="field modal__field">
+            <label htmlFor="owner-secret">Owner secret</label>
+            <input
+              id="owner-secret"
+              type="password"
+              autoComplete="current-password"
+              value={ownerSecret}
+              onChange={(event) => setOwnerSecret(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void submitOwnerSignIn();
+              }}
+              disabled={ownerPending}
+              maxLength={512}
+            />
+          </div>
+          {ownerError ? (
+            <div className="form-alert" role="alert">
+              {ownerError}
+            </div>
+          ) : null}
+        </Modal>
+      ) : null}
 
       {killModalActive !== null ? (
         <ConfirmModal

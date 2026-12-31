@@ -1,5 +1,8 @@
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
 import type { Pool as PgPool, PoolClient as PgPoolClient } from "pg";
 import { SCHEMA_SQL } from "./schema.js";
+import { assertProductionConfig } from "./config.js";
 
 export type QueryResult<T> = {
   rows: T[];
@@ -202,6 +205,7 @@ async function createPgAdapter(connectionString: string): Promise<DbAdapter> {
 }
 
 export async function getDb(): Promise<DbAdapter> {
+  assertProductionConfig();
   const g = dbGlobal();
   if (g.__agentguardDbAdapter) return g.__agentguardDbAdapter;
   if (g.__agentguardDbPromise) return g.__agentguardDbPromise;
@@ -249,9 +253,66 @@ export async function tx<T>(
   return db.transaction(fn);
 }
 
+type MigrationFile = {
+  version: string;
+  sql: string;
+};
+
+const FALLBACK_MIGRATION: MigrationFile = {
+  version: "001_init",
+  sql: SCHEMA_SQL,
+};
+
+async function loadMigrationFiles(): Promise<MigrationFile[]> {
+  const dir = path.join(process.cwd(), "migrations");
+  try {
+    const entries = await readdir(dir);
+    const files = entries
+      .filter((name) => /^\d+.*\.sql$/.test(name))
+      .sort();
+    if (files.length === 0) return [FALLBACK_MIGRATION];
+    const migrations: MigrationFile[] = [];
+    for (const file of files) {
+      const sql = await readFile(path.join(dir, file), "utf8");
+      migrations.push({ version: file.replace(/\.sql$/i, ""), sql });
+    }
+    return migrations;
+  } catch {
+    return [FALLBACK_MIGRATION];
+  }
+}
+
 export async function migrate(): Promise<void> {
   const db = await getDb();
-  await db.exec(SCHEMA_SQL);
+  await db.exec(
+    `CREATE TABLE IF NOT EXISTS schema_migrations (
+       version TEXT PRIMARY KEY,
+       applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     );`,
+  );
+  const migrations = await loadMigrationFiles();
+  for (const migration of migrations) {
+    const applied = await db.one<{ version: string }>(
+      `SELECT version FROM schema_migrations WHERE version = $1`,
+      [migration.version],
+    );
+    if (applied) continue;
+    await db.exec(migration.sql);
+    await db.query(
+      `INSERT INTO schema_migrations (version, applied_at)
+       VALUES ($1, NOW())
+       ON CONFLICT (version) DO NOTHING`,
+      [migration.version],
+    );
+  }
+}
+
+export async function listAppliedMigrations(): Promise<string[]> {
+  const db = await getDb();
+  const result = await db.query<{ version: string }>(
+    `SELECT version FROM schema_migrations ORDER BY version ASC`,
+  );
+  return result.rows.map((row) => row.version);
 }
 
 export async function resetForTests(): Promise<void> {

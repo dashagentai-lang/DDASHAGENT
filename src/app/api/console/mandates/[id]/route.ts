@@ -3,6 +3,7 @@ import { checkConsoleRateLimit, consoleActor } from "@/lib/console";
 import {
   applyViewerCookies,
   errorResponse,
+  guardSameOrigin,
   handleRouteError,
   jsonResponse,
   readJson,
@@ -25,6 +26,8 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
+    const originError = guardSameOrigin(request);
+    if (originError) return originError;
     const { id } = await context.params;
     const viewer = await requireViewer(request);
     const limit = checkConsoleRateLimit(viewer, "mandates:update", "write");

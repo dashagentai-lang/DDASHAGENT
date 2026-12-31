@@ -4,6 +4,7 @@ import { ensureSeeded } from "./seed.js";
 import { migrate } from "./db.js";
 import { ValidationError } from "./validate.js";
 import { SECURITY_HEADERS } from "./security-headers.js";
+import { ConfigError } from "./config.js";
 
 export const MAX_JSON_BODY_BYTES = 256 * 1024;
 
@@ -135,6 +136,46 @@ export async function readOptionalJson(
   return readJson(request);
 }
 
+export function sameOriginViolation(request: Request): string | null {
+  const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    return "Cross-site mutation requests are not allowed";
+  }
+
+  const origin = request.headers.get("origin");
+  if (origin === null) return null;
+  const trimmed = origin.trim();
+  if (!trimmed || trimmed === "null") {
+    return "Origin header is not allowed for mutating requests";
+  }
+  let originHost: string;
+  try {
+    originHost = new URL(trimmed).host.toLowerCase();
+  } catch {
+    return "Origin header is malformed";
+  }
+  const requestUrl = new URL(request.url);
+  const forwardedHost = request.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const requestHost = (
+    forwardedHost ||
+    request.headers.get("host") ||
+    requestUrl.host
+  ).toLowerCase();
+  if (originHost !== requestHost) {
+    return "Origin does not match this workspace host";
+  }
+  return null;
+}
+
+export function guardSameOrigin(request: Request): NextResponse | null {
+  const violation = sameOriginViolation(request);
+  if (!violation) return null;
+  return errorResponse(403, "CSRF_ORIGIN_REJECTED", violation);
+}
+
 export function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
@@ -159,7 +200,14 @@ export async function requireViewer(request: Request): Promise<Viewer> {
 
 export function handleRouteError(error: unknown): NextResponse {
   if (error instanceof AccessError) {
-    return errorResponse(error.status, "UNAUTHORIZED", error.message);
+    return errorResponse(error.status, error.code, error.message);
+  }
+  if (error instanceof ConfigError) {
+    return errorResponse(
+      503,
+      "CONFIGURATION_ERROR",
+      error.message,
+    );
   }
   if (error instanceof ValidationError) {
     return errorResponse(400, "VALIDATION_ERROR", error.message, {

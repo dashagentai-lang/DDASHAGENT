@@ -165,6 +165,7 @@ export type VerifyReceiptInput = {
     | { id?: string; receipt_id?: string; signature?: unknown };
   action?: string;
   amount?: number;
+  tenant_id?: string;
 };
 
 export type VerifyReceiptResult = {
@@ -1089,14 +1090,71 @@ async function authorizeInTransaction(
   });
 
   if (policyResult.decision === "ALLOW") {
-    await reserveDailyVelocity(
-      t,
-      tenantId,
-      agent.id,
-      input.amount,
-      now,
-      mandate?.daily_cap,
-    );
+    try {
+      await reserveDailyVelocity(
+        t,
+        tenantId,
+        agent.id,
+        input.amount,
+        now,
+        mandate?.daily_cap,
+      );
+    } catch (error) {
+      if (error instanceof VelocityExceeded) {
+        const blockedReasons: Reason[] = [
+          ...policyResult.reasons.filter(
+            (reason) => reason.code !== "POLICY_ALLOWED",
+          ),
+          {
+            code: "DAILY_CAP_EXCEEDED",
+            message: error.message,
+          },
+        ];
+        const blockedRow = await t.one<AuthorizationRow>(
+          `UPDATE authorizations SET decision = 'BLOCK', reasons = $3::jsonb
+           WHERE tenant_id = $1 AND id = $2 RETURNING *`,
+          [tenantId, authorizationId, json(blockedReasons)],
+        );
+        const blocked = blockedRow
+          ? mapAuthorization(blockedRow)
+          : {
+              ...authorization,
+              decision: "BLOCK" as const,
+              reasons: blockedReasons,
+            };
+        await appendAuditEvent(t, tenantId, {
+          actorType,
+          actorId,
+          eventType: "authorization.blocked",
+          action: input.action,
+          amount: input.amount,
+          decision: "BLOCK",
+          requestId: input.requestId,
+          agentId: agent.id,
+          mandateId: mandate?.id ?? null,
+          summary: `Blocked ${input.action}: DAILY_CAP_EXCEEDED (velocity reservation)`,
+          data: {
+            authorizationId,
+            reasons: blockedReasons,
+            riskTier: policyResult.riskTier,
+            policyVersion: policyResult.policyVersion,
+          },
+        });
+        return {
+          decision: "BLOCK",
+          proceed: false,
+          authorizationId: blocked.id,
+          reasons: blockedReasons,
+          receipt: null,
+          approval: null,
+          replayed: false,
+          riskTier: policyResult.riskTier,
+          policyVersion: policyResult.policyVersion,
+          agentId: agent.id,
+        };
+      }
+      throw error;
+    }
 
     const receipt = await issueReceipt(t, {
       tenantId,
@@ -1901,6 +1959,15 @@ export async function verifyReceipt(
   );
   if (!row) {
     return { ok: false, valid: false, receipt_id: receiptId, reason: "not_found" };
+  }
+
+  if (input.tenant_id !== undefined && input.tenant_id !== row.tenant_id) {
+    return {
+      ok: false,
+      valid: false,
+      receipt_id: receiptId,
+      reason: "tenant_mismatch",
+    };
   }
 
   const expiresAt = isoRequired(row.expires_at);

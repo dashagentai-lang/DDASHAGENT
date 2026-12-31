@@ -97,6 +97,17 @@ export const AuthorizeRequestSchema = z
 
 export type AuthorizeRequest = z.infer<typeof AuthorizeRequestSchema>;
 
+export const OwnerLoginSchema = z
+  .object({
+    secret: z
+      .string()
+      .min(1, "secret is required")
+      .max(512, "secret is too long"),
+  })
+  .strict();
+
+export type OwnerLoginInput = z.infer<typeof OwnerLoginSchema>;
+
 const agentKindSchema = z
   .string()
   .trim()
@@ -305,6 +316,7 @@ export const VerifyReceiptBodySchema = z
     receipt_id: idString("receipt_id"),
     action: safeActionString().optional(),
     amount: amountInr().optional(),
+    tenant_id: idString("tenant_id").optional(),
   })
   .strict();
 

@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agentguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-agentguard}
+    volumes:
+      - agentguard_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-agentguard} -d ${POSTGRES_DB:-agentguard}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: postgres://${POSTGRES_USER:-agentguard}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentguard}
+      AGENTGUARD_MASTER_KEY: ${AGENTGUARD_MASTER_KEY:?Set AGENTGUARD_MASTER_KEY in .env}
+      AGENTGUARD_OWNER_SECRET: ${AGENTGUARD_OWNER_SECRET:?Set AGENTGUARD_OWNER_SECRET in .env}
+      AGENTGUARD_PUBLIC_SANDBOX: ${AGENTGUARD_PUBLIC_SANDBOX:-1}
+      AGENTGUARD_REQUIRE_AGENT_SIGNATURES: ${AGENTGUARD_REQUIRE_AGENT_SIGNATURES:-}
+      AGENTGUARD_GATEWAY_KEY: ${AGENTGUARD_GATEWAY_KEY:-}
+      AGENTGUARD_RATE_LIMIT_AUTHORIZE: ${AGENTGUARD_RATE_LIMIT_AUTHORIZE:-}
+      AGENTGUARD_RATE_LIMIT_VERIFY_RECEIPT: ${AGENTGUARD_RATE_LIMIT_VERIFY_RECEIPT:-}
+      AGENTGUARD_RATE_LIMIT_STATUS: ${AGENTGUARD_RATE_LIMIT_STATUS:-}
+      AGENTGUARD_RATE_LIMIT_CONSOLE_READ: ${AGENTGUARD_RATE_LIMIT_CONSOLE_READ:-}
+      AGENTGUARD_RATE_LIMIT_CONSOLE_WRITE: ${AGENTGUARD_RATE_LIMIT_CONSOLE_WRITE:-}
+      AGENTGUARD_RATE_LIMIT_OWNER_LOGIN: ${AGENTGUARD_RATE_LIMIT_OWNER_LOGIN:-}
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  agentguard_pgdata:

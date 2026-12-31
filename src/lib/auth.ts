@@ -272,6 +272,15 @@ export async function authenticateAgentRequest(
   }
 
   if (isAgentSignatureRequired(auth.agent)) {
+    if (!auth.agent.request_signing_public_key) {
+      return {
+        ok: false,
+        status: 403,
+        code: "SIGNING_KEY_NOT_CONFIGURED",
+        message:
+          "Agent request signatures are required but no Ed25519 public key is registered for this agent",
+      };
+    }
     const signature = request.headers.get("x-agent-signature");
     const valid = verifyAgentRequestSignature(
       auth.agent.request_signing_public_key,

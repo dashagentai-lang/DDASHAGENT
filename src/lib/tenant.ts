@@ -22,6 +22,7 @@ import {
   type SecretEnvelope,
 } from "./crypto.js";
 import { sha256Hex } from "./canonical.js";
+import { ConfigError, isStrictProduction } from "./config.js";
 
 export const OWNER_TENANT_SLUG = "owner";
 export const OWNER_COOKIE = "ag_owner";
@@ -92,7 +93,8 @@ function authKeySignature(): string {
     process.env.AGENTGUARD_TEST ?? "",
     process.env.NODE_ENV ?? "",
     process.env.DATABASE_URL ?? "",
-    process.env.AGENTGUARD_PRODUCTION_STRICT ?? "",
+    process.env.AGENTGUARD_STRICT_ENV ?? "",
+    process.env.AGENTGUARD_ALLOW_LOCAL_DEMO ?? "",
   ].join("|");
 }
 
@@ -139,22 +141,20 @@ export function getMasterKey(): Buffer {
     try {
       key = Buffer.from(parseMasterKey(configured));
     } catch (error) {
-      throw new Error(
-        `AGENTGUARD_MASTER_KEY is not a valid base64-encoded 32-byte key: ${(error as Error).message}`,
+      const reason = (error as Error).message;
+      throw new ConfigError(
+        `AGENTGUARD_MASTER_KEY is not a valid base64-encoded 32-byte key: ${reason}`,
+        ["AGENTGUARD_MASTER_KEY"],
       );
     }
+  } else if (isStrictProduction()) {
+    throw new ConfigError(
+      "AGENTGUARD_MASTER_KEY is required in production mode (base64-encoded 32-byte key)",
+      ["AGENTGUARD_MASTER_KEY"],
+    );
   } else if (process.env.AGENTGUARD_TEST === "1") {
     key = Buffer.from(sha256Hex("agentguard:test-master-key:v1"), "hex");
   } else {
-    const production = process.env.NODE_ENV === "production";
-    const strictProduction =
-      process.env.AGENTGUARD_PRODUCTION_STRICT === "1" ||
-      Boolean(process.env.DATABASE_URL?.trim());
-    if (production && strictProduction) {
-      throw new Error(
-        "AGENTGUARD_MASTER_KEY must be set to a base64-encoded 32-byte key in production",
-      );
-    }
     key = loadOrCreateLocalMasterKey();
   }
 
@@ -235,10 +235,19 @@ export async function getTenantKeyMaterial(
   const sessionEnvelope = parseJson<SecretEnvelope>(
     row.owner_session_secret_enc,
   );
-  const privateKeys = JSON.parse(
-    decryptSecret(privateEnvelope, masterKey),
-  ) as HybridPrivateKey;
-  const ownerSessionSecret = decryptSecret(sessionEnvelope, masterKey);
+  let privateKeys: HybridPrivateKey;
+  let ownerSessionSecret: string;
+  try {
+    privateKeys = JSON.parse(
+      decryptSecret(privateEnvelope, masterKey),
+    ) as HybridPrivateKey;
+    ownerSessionSecret = decryptSecret(sessionEnvelope, masterKey);
+  } catch {
+    throw new ConfigError(
+      "Unable to decrypt tenant secrets. Verify AGENTGUARD_MASTER_KEY matches the key used to initialize this database.",
+      ["AGENTGUARD_MASTER_KEY"],
+    );
+  }
 
   return {
     tenantId,
@@ -340,9 +349,15 @@ function signSessionPayload(payloadPart: string, secret: string): string {
   return createHmac("sha256", secret).update(payloadPart).digest("base64url");
 }
 
-async function resolveOwnerSecret(tenantId: string): Promise<string> {
+export async function resolveOwnerSecret(tenantId: string): Promise<string> {
   const configured = process.env.AGENTGUARD_OWNER_SECRET?.trim();
   if (configured) return configured;
+  if (isStrictProduction()) {
+    throw new ConfigError(
+      "AGENTGUARD_OWNER_SECRET is required in production mode",
+      ["AGENTGUARD_OWNER_SECRET"],
+    );
+  }
   const material = await getTenantKeyMaterial(tenantId);
   return material.ownerSessionSecret;
 }

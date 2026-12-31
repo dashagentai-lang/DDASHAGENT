@@ -74,6 +74,14 @@ test("migration SQL matches migrations/001_init.sql and is idempotent", async ()
   ]) {
     assert.ok(names.includes(expected), `missing table ${expected}`);
   }
+  const migrations = await query<{ version: string }>(
+    `SELECT version FROM schema_migrations ORDER BY version ASC`,
+  );
+  assert.deepEqual(
+    migrations.rows.map((row) => row.version),
+    ["001_init"],
+  );
+
   assert.equal(isPg(), false);
   const db = await getDb();
   assert.equal(db.kind, "pglite");

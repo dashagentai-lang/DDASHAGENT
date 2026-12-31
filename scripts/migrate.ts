@@ -1,8 +1,20 @@
-import { closeDb, migrate } from "../src/lib/db.js";
+import { closeDb, listAppliedMigrations, migrate } from "../src/lib/db.js";
+import { getRuntimeMode } from "../src/lib/config.js";
 
 async function main() {
   await migrate();
-  console.log("AgentGuard database schema is up to date.");
+  const applied = await listAppliedMigrations();
+  console.log(
+    JSON.stringify(
+      {
+        migrated: true,
+        mode: getRuntimeMode(),
+        appliedMigrations: applied,
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 main()

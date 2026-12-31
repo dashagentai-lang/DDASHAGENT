@@ -5,6 +5,7 @@ import {
   applyViewerCookies,
   errorResponse,
   getClientIp,
+  guardSameOrigin,
   handleRouteError,
   jsonResponse,
   readJson,
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
     const body = validated.data;
 
     let rateLimitKey: string;
+    let authTenantId: string | null = null;
     let viewerCookies: ((response: NextResponse) => NextResponse) | null = null;
 
     if (request.headers.get("x-agent-key") !== null) {
@@ -61,6 +63,7 @@ export async function POST(request: Request) {
       if (!auth.ok) {
         return errorResponse(auth.status, auth.code, auth.message);
       }
+      authTenantId = auth.tenant.id;
       rateLimitKey = `${auth.tenant.id}:${auth.agent.id}:verify-receipt`;
     } else if (request.headers.get("x-gateway-key") !== null) {
       if (!verifyGatewayKey(request.headers.get("x-gateway-key"))) {
@@ -72,12 +75,27 @@ export async function POST(request: Request) {
       }
       rateLimitKey = `gateway:${getClientIp(request)}:verify-receipt`;
     } else {
+      const originError = guardSameOrigin(request);
+      if (originError) return originError;
       const viewer = await requireViewer(request);
       viewerCookies = (response) => applyViewerCookies(response, viewer);
+      authTenantId = viewer.tenant.id;
       const actorId = viewer.isOwner
         ? "owner"
         : `sandbox:${viewer.sandboxId ?? "visitor"}`;
       rateLimitKey = `${viewer.tenant.id}:${actorId}:verify-receipt`;
+    }
+
+    if (
+      authTenantId &&
+      body.tenant_id !== undefined &&
+      body.tenant_id !== authTenantId
+    ) {
+      return viewerCookies
+        ? viewerCookies(
+            errorResponse(404, "RECEIPT_NOT_FOUND", "Receipt not found"),
+          )
+        : errorResponse(404, "RECEIPT_NOT_FOUND", "Receipt not found");
     }
 
     const limit = checkRateLimit(rateLimitKey, RATE_LIMITS.verifyReceipt);
@@ -90,10 +108,15 @@ export async function POST(request: Request) {
       receipt_id: body.receipt_id,
       action: body.action,
       amount: body.amount,
+      tenant_id: authTenantId ?? body.tenant_id,
     });
 
     let response: NextResponse;
-    if (!result.ok && result.reason === "not_found") {
+    if (
+      !result.ok &&
+      (result.reason === "not_found" ||
+        (result.reason === "tenant_mismatch" && authTenantId !== null))
+    ) {
       response = errorResponse(404, "RECEIPT_NOT_FOUND", "Receipt not found");
     } else {
       const payload: Record<string, unknown> = {

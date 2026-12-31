@@ -72,6 +72,30 @@ test("jsonResponse and errorResponse share no-store and security headers", async
   assert.equal(secured.headers.get("referrer-policy"), "no-referrer");
 });
 
+test("internal route errors are generic and never echo error details", async () => {
+  const { handleRouteError } = await import("../src/lib/http.js");
+  const originalError = console.error;
+  console.error = () => undefined;
+  try {
+    const response = handleRouteError(
+      new Error("postgres://user:super-secret@db/agentguard failed"),
+    );
+    assert.equal(response.status, 500);
+    const text = await response.text();
+    assert.ok(!text.includes("super-secret"));
+    assert.ok(!text.includes("postgres://"));
+    const body = JSON.parse(text) as {
+      ok: boolean;
+      error: { code: string; message: string };
+    };
+    assert.equal(body.ok, false);
+    assert.equal(body.error.code, "INTERNAL");
+    assert.equal(body.error.message, "Unexpected error");
+  } finally {
+    console.error = originalError;
+  }
+});
+
 test("getClientIp prefers x-forwarded-for and falls back to other headers", () => {
   const forwarded = new Request("http://localhost", {
     headers: { "x-forwarded-for": "203.0.113.5, 10.0.0.1" },
@@ -82,4 +106,116 @@ test("getClientIp prefers x-forwarded-for and falls back to other headers", () =
   });
   assert.equal(getClientIp(real), "198.51.100.9");
   assert.equal(getClientIp(new Request("http://localhost")), "unknown");
+});
+
+test("same-origin helper allows same-origin and rejects cross-site mutations when headers are present", async () => {
+  const { sameOriginViolation, guardSameOrigin } = await import("../src/lib/http.js");
+
+  assert.equal(
+    sameOriginViolation(new Request("http://localhost:3000/api/console/x")),
+    null,
+  );
+  assert.equal(
+    sameOriginViolation(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { "sec-fetch-site": "same-origin" },
+      }),
+    ),
+    null,
+  );
+  assert.equal(
+    sameOriginViolation(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { "sec-fetch-site": "none" },
+      }),
+    ),
+    null,
+  );
+  assert.ok(
+    sameOriginViolation(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { "sec-fetch-site": "cross-site" },
+      }),
+    ),
+  );
+  assert.ok(
+    sameOriginViolation(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { "sec-fetch-site": "same-site" },
+      }),
+    ),
+  );
+  assert.equal(
+    sameOriginViolation(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { origin: "http://localhost:3000" },
+      }),
+    ),
+    null,
+  );
+  assert.equal(
+    sameOriginViolation(
+      new Request("http://internal:3000/api/console/x", {
+        method: "POST",
+        headers: {
+          origin: "https://console.example.com",
+          "x-forwarded-host": "console.example.com",
+        },
+      }),
+    ),
+    null,
+  );
+  assert.ok(
+    sameOriginViolation(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { origin: "https://evil.example" },
+      }),
+    ),
+  );
+  assert.ok(
+    sameOriginViolation(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { origin: "null" },
+      }),
+    ),
+  );
+  assert.ok(
+    sameOriginViolation(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { origin: "not a url" },
+      }),
+    ),
+  );
+
+  const blocked = guardSameOrigin(
+    new Request("http://localhost:3000/api/console/x", {
+      method: "POST",
+      headers: { origin: "https://evil.example" },
+    }),
+  );
+  assert.ok(blocked);
+  assert.equal(blocked!.status, 403);
+  const body = (await blocked!.json()) as {
+    ok: boolean;
+    error: { code: string; message: string };
+  };
+  assert.equal(body.ok, false);
+  assert.equal(body.error.code, "CSRF_ORIGIN_REJECTED");
+  assert.equal(
+    guardSameOrigin(
+      new Request("http://localhost:3000/api/console/x", {
+        method: "POST",
+        headers: { origin: "http://localhost:3000" },
+      }),
+    ),
+    null,
+  );
 });
