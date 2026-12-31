@@ -18,17 +18,17 @@ type PackageJson = {
   devDependencies: Record<string, string>;
 };
 
-test("package.json defines the AgentGuard scaffold and scripts", () => {
+test("package.json defines the DDASHAGENT scaffold and scripts", () => {
   const pkg = JSON.parse(read("package.json")) as PackageJson;
 
-  assert.equal(pkg.name, "agentguard");
+  assert.equal(pkg.name, "ddashagent");
   assert.equal(pkg.version, "0.1.0");
   assert.equal(pkg.private, true);
   assert.equal(pkg.scripts.dev, "next dev");
   assert.equal(pkg.scripts.build, "next build");
   assert.equal(pkg.scripts.start, "next start");
   assert.equal(pkg.scripts.lint, "tsc --noEmit");
-  assert.equal(pkg.scripts.test, "AGENTGUARD_TEST=1 tsx --test tests/*.test.ts");
+  assert.equal(pkg.scripts.test, "DDASHAGENT_TEST=1 tsx --test tests/*.test.ts");
 
   assert.equal(pkg.dependencies.next, "15.5.9");
   assert.equal(pkg.dependencies.react, "19.1.0");
@@ -119,9 +119,9 @@ test("app shell renders the milestone 1 console content", () => {
   const app = read("src/components/ConsoleApp.tsx");
   const layout = read("src/app/layout.tsx");
 
-  assert.ok(layout.includes("AgentGuard — AI Agent Authorization & Kill-Switch"));
+  assert.ok(layout.includes("DDASHAGENT — AI Agent Authorization & Kill-Switch"));
   assert.ok(layout.includes('lang="en"'));
-  assert.ok(app.includes("AgentGuard console"));
+  assert.ok(app.includes("DDASHAGENT console"));
   assert.ok(app.includes("Kill-switch wiring arrives in milestone 3"));
   assert.ok(app.includes("Live decision flow"));
   assert.ok(app.includes("Recent decisions"));
@@ -139,9 +139,9 @@ test("env example exposes only empty placeholders and the sandbox opt-in", () =>
   const envExample = read(".env.example");
   const expected = [
     "DATABASE_URL=",
-    "AGENTGUARD_MASTER_KEY=",
-    "AGENTGUARD_OWNER_SECRET=",
-    "AGENTGUARD_PUBLIC_SANDBOX=1",
+    "DDASHAGENT_MASTER_KEY=",
+    "DDASHAGENT_OWNER_SECRET=",
+    "DDASHAGENT_PUBLIC_SANDBOX=1",
   ];
 
   for (const entry of expected) {

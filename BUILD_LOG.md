@@ -1,6 +1,8 @@
-# Build log — AgentGuard, rebuilt from scratch through OpenCode CLI
+# Build log — DDASHAGENT, rebuilt from scratch through OpenCode CLI
 
-AgentGuard (AI Agent Authorization, Mandate & Kill-Switch Engine for Indian fintech/BFSI) was rebuilt **from scratch in a new empty directory** (`~/AgentGuard-OpenCode`) by driving the **OpenCode CLI** prompt-by-prompt. Nothing was copied from the existing `~/Desktop/Grok Fintech` project.
+DDASHAGENT (AI Agent Authorization, Mandate & Kill-Switch Engine for Indian fintech/BFSI) was rebuilt **from scratch in a new empty directory** (`~/DDASHAGENT`) by driving the **OpenCode CLI** prompt-by-prompt. Nothing was copied from the existing `~/Desktop/Grok Fintech` project.
+
+> **Rename note:** The project was originally built as **AgentGuard** and renamed to **DDASHAGENT** on 31 Dec 2026 (app branding, package name, environment prefixes `DDASHAGENT_*`, docs, GitHub repo and local folder). The historical prompt files in `prompts/` and raw transcripts in `logs/` still contain the original AgentGuard name as build artifacts. All tests, lint and build were re-run after the rename (85/85 pass), and screenshots in `docs/screenshots/` were regenerated with the DDASHAGENT branding.
 
 ## Toolchain
 
@@ -26,7 +28,7 @@ AgentGuard (AI Agent Authorization, Mandate & Kill-Switch Engine for Indian fint
 | **3** — `03-engine-runtime-seed.md` | Policy engine, runtime orchestration, audit chain, tenant isolation, registry, seed | Deterministic evaluator with reason codes/caps/approval semantics/human-approval re-check; transactional runtime: replay, pending approvals, velocity reservation, hybrid-signed short-lived receipts; hash-chained audit with dual hashes + hybrid-signed checkpoints every 5 events; tenant keys encrypted at rest; signed mandates; 4 seeded BFSI agents + 16 audit events + 2 pending approvals; sandbox tenant isolation | 42 | `a0d1d2a` |
 | **4** — `04-api-auth.md` | Gateway + console API routes, auth, replay/rate limit | `/api/health`, `/api/v1/authorize`, `/api/v1/authorize/status`, `/api/v1/verify-receipt`; console APIs for overview, agents (create/status/rotate-key/signing-key), mandates (create/update/revoke), approvals (list/decision), audit (list/export/verify), kill switch; API-key auth with expiry + timestamp window ±120s + optional Ed25519 request signature; nonces claimed after auth; rate limits; middleware/security headers; `migrate`/`seed` scripts | 51 | `90dc3f2` |
 | **5** — `05-console-ui.md` | Wire full console to live APIs | Overview KPIs/recent decisions/approval previews; Agents; Mandates with signature badge + create/edit/revoke; Approvals approve/deny with receipt modal; Audit pagination/verify/export; Kill Switch tenant + per-agent; API Playground with demo presets, decision/receipt panel, cURL/Node/Python snippets; sandbox banner; responsive desktop/mobile; screenshots captured | 62 | `61536e9` |
-| **6** — `06-prod-hardening-docs.md` | Production hardening, owner auth, Docker/CI, docs, final QA | Config validation (`AGENTGUARD_MASTER_KEY` 32-byte base64, `AGENTGUARD_OWNER_SECRET`, `DATABASE_URL`); `/api/auth/owner` + logout + HttpOnly/SameSite/Secure owner/sandbox cookies; CSRF origin checks; agent key expiry/rotation tests; receipt tamper/expiry/wrong-amount tests; approval expiry/re-check/kill-switch tests; sandbox isolation tests; Dockerfile, docker-compose (Postgres 16), `.dockerignore`, GitHub Actions CI, bench script, `.env.example`; full README (481 lines), `SECURITY.md`, Apache-2.0 `LICENSE`; screenshots in `docs/screenshots/` | **85** | `cf06659` |
+| **6** — `06-prod-hardening-docs.md` | Production hardening, owner auth, Docker/CI, docs, final QA | Config validation (`DDASHAGENT_MASTER_KEY` 32-byte base64, `DDASHAGENT_OWNER_SECRET`, `DATABASE_URL`); `/api/auth/owner` + logout + HttpOnly/SameSite/Secure owner/sandbox cookies; CSRF origin checks; agent key expiry/rotation tests; receipt tamper/expiry/wrong-amount tests; approval expiry/re-check/kill-switch tests; sandbox isolation tests; Dockerfile, docker-compose (Postgres 16), `.dockerignore`, GitHub Actions CI, bench script, `.env.example`; full README (481 lines), `SECURITY.md`, Apache-2.0 `LICENSE`; screenshots in `docs/screenshots/` | **85** | `cf06659` |
 
 **Note:** Prompt 6's first run exited while editing tests; resumed with `opencode run -c` and it exited again after finishing most code/tests/docs. The remaining final verification (README already written, migrate/seed, production smoke, screenshots) was completed/confirmed outside the CLI and is recorded here. Logs: `logs/prompt-06.log`, `logs/prompt-06b.log`.
 
@@ -35,8 +37,8 @@ AgentGuard (AI Agent Authorization, Mandate & Kill-Switch Engine for Indian fint
 - `npm test` → **85 pass, 0 fail**
 - `npm run lint` (`tsc --noEmit`) → passed
 - `npm run build` (Next 15.5.9) → passed; all API routes dynamic, middleware compiled
-- `npm run migrate` + `npm run seed` with temp `AGENTGUARD_PGLITE_DIR` → schema + 4 agents / 4 mandates / 2 pending approvals / 20 audit events
-- Independent production-style smoke (`next start` on temp PGlite, `AGENTGUARD_OWNER_SECRET` test secret, owner login via `/api/auth/owner`):
+- `npm run migrate` + `npm run seed` with temp `DDASHAGENT_PGLITE_DIR` → schema + 4 agents / 4 mandates / 2 pending approvals / 20 audit events
+- Independent production-style smoke (`next start` on temp PGlite, `DDASHAGENT_OWNER_SECRET` test secret, owner login via `/api/auth/owner`):
   - `/api/health` → `200 {ok:true, db:"pglite", mode:"local-demo"}`
   - Owner login → `200`, `ag_owner` cookie; `GET /api/console/overview` → 4 agents, 2 pending approvals, `isOwner:true`
   - `issue_refund ₹18,000` (Payouts agent) → `200 PAUSE`, approval created
@@ -45,7 +47,7 @@ AgentGuard (AI Agent Authorization, Mandate & Kill-Switch Engine for Indian fint
   - `kyc_override` (KYC agent) → `200 BLOCK ACTION_NOT_ALLOWED`
   - Activate tenant kill switch → `payout ₹1,000` → `200 BLOCK KILL_SWITCH_ACTIVE`; release → normal
   - Audit verify → `200 ok:true`, 32 entries, 5+ checkpoints chain valid
-- Production process note: `next start` does **not** auto-migrate; run `npm run migrate && npm run seed` first (documented in README). Local PGlite smoke used `AGENTGUARD_ALLOW_LOCAL_DEMO=1` so a generated master key could decrypt tenant keys; strict production requires real env secrets.
+- Production process note: `next start` does **not** auto-migrate; run `npm run migrate && npm run seed` first (documented in README). Local PGlite smoke used `DDASHAGENT_ALLOW_LOCAL_DEMO=1` so a generated master key could decrypt tenant keys; strict production requires real env secrets.
 
 ## What exists now
 

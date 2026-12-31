@@ -19,18 +19,18 @@ import {
   getTenantKeyMaterial,
 } from "../src/lib/tenant.js";
 
-process.env.AGENTGUARD_TEST = "1";
+process.env.DDASHAGENT_TEST = "1";
 
 const ENV_KEYS = [
   "NODE_ENV",
   "DATABASE_URL",
-  "AGENTGUARD_MASTER_KEY",
-  "AGENTGUARD_OWNER_SECRET",
-  "AGENTGUARD_TEST",
-  "AGENTGUARD_STRICT_ENV",
-  "AGENTGUARD_ALLOW_LOCAL_DEMO",
-  "AGENTGUARD_PGLITE_DIR",
-  "AGENTGUARD_PRODUCTION_STRICT",
+  "DDASHAGENT_MASTER_KEY",
+  "DDASHAGENT_OWNER_SECRET",
+  "DDASHAGENT_TEST",
+  "DDASHAGENT_STRICT_ENV",
+  "DDASHAGENT_ALLOW_LOCAL_DEMO",
+  "DDASHAGENT_PGLITE_DIR",
+  "DDASHAGENT_PRODUCTION_STRICT",
 ] as const;
 
 type EnvSnapshot = Record<string, string | undefined>;
@@ -53,12 +53,12 @@ afterEach(async () => {
 
 function clearConfigEnv(): void {
   delete process.env.DATABASE_URL;
-  delete process.env.AGENTGUARD_MASTER_KEY;
-  delete process.env.AGENTGUARD_OWNER_SECRET;
-  delete process.env.AGENTGUARD_TEST;
-  delete process.env.AGENTGUARD_STRICT_ENV;
-  delete process.env.AGENTGUARD_ALLOW_LOCAL_DEMO;
-  delete process.env.AGENTGUARD_PRODUCTION_STRICT;
+  delete process.env.DDASHAGENT_MASTER_KEY;
+  delete process.env.DDASHAGENT_OWNER_SECRET;
+  delete process.env.DDASHAGENT_TEST;
+  delete process.env.DDASHAGENT_STRICT_ENV;
+  delete process.env.DDASHAGENT_ALLOW_LOCAL_DEMO;
+  delete process.env.DDASHAGENT_PRODUCTION_STRICT;
   Object.assign(process.env, { NODE_ENV: "development" });
 }
 
@@ -66,44 +66,44 @@ test("strict mode definition covers explicit flag, production and DATABASE_URL",
   clearConfigEnv();
   assert.equal(isStrictProduction(), false);
 
-  process.env.AGENTGUARD_STRICT_ENV = "1";
+  process.env.DDASHAGENT_STRICT_ENV = "1";
   assert.equal(isStrictProduction(), true);
   assert.equal(getRuntimeMode(), "production");
 
-  delete process.env.AGENTGUARD_STRICT_ENV;
+  delete process.env.DDASHAGENT_STRICT_ENV;
   Object.assign(process.env, { NODE_ENV: "production" });
   assert.equal(isStrictProduction(), true);
 
-  process.env.AGENTGUARD_TEST = "1";
+  process.env.DDASHAGENT_TEST = "1";
   assert.equal(isStrictProduction(), false);
-  delete process.env.AGENTGUARD_TEST;
+  delete process.env.DDASHAGENT_TEST;
 
-  process.env.AGENTGUARD_ALLOW_LOCAL_DEMO = "1";
+  process.env.DDASHAGENT_ALLOW_LOCAL_DEMO = "1";
   assert.equal(isStrictProduction(), false);
   assert.equal(getRuntimeMode(), "local-demo");
-  delete process.env.AGENTGUARD_ALLOW_LOCAL_DEMO;
+  delete process.env.DDASHAGENT_ALLOW_LOCAL_DEMO;
 
-  process.env.AGENTGUARD_STRICT_ENV = "1";
+  process.env.DDASHAGENT_STRICT_ENV = "1";
   assert.equal(isStrictProduction(), true);
-  delete process.env.AGENTGUARD_STRICT_ENV;
+  delete process.env.DDASHAGENT_STRICT_ENV;
 
   Object.assign(process.env, { NODE_ENV: "development" });
-  process.env.DATABASE_URL = "postgres://placeholder.invalid/agentguard";
+  process.env.DATABASE_URL = "postgres://placeholder.invalid/ddashagent";
   assert.equal(isStrictProduction(), true);
-  process.env.AGENTGUARD_ALLOW_LOCAL_DEMO = "1";
+  process.env.DDASHAGENT_ALLOW_LOCAL_DEMO = "1";
   assert.equal(isStrictProduction(), false);
 });
 
 test("strict production refuses missing variables and names them without values", () => {
   clearConfigEnv();
-  process.env.AGENTGUARD_STRICT_ENV = "1";
+  process.env.DDASHAGENT_STRICT_ENV = "1";
   assert.throws(
     () => assertProductionConfig(),
     (error: unknown) => {
       assert.ok(error instanceof ConfigError);
       assert.match(error.message, /DATABASE_URL/);
-      assert.match(error.message, /AGENTGUARD_MASTER_KEY/);
-      assert.match(error.message, /AGENTGUARD_OWNER_SECRET/);
+      assert.match(error.message, /DDASHAGENT_MASTER_KEY/);
+      assert.match(error.message, /DDASHAGENT_OWNER_SECRET/);
       assert.equal(error.variables.length, 3);
       return true;
     },
@@ -112,7 +112,7 @@ test("strict production refuses missing variables and names them without values"
     () => getMasterKey(),
     (error: unknown) => {
       assert.ok(error instanceof ConfigError);
-      assert.match(error.message, /AGENTGUARD_MASTER_KEY/);
+      assert.match(error.message, /DDASHAGENT_MASTER_KEY/);
       return true;
     },
   );
@@ -120,11 +120,11 @@ test("strict production refuses missing variables and names them without values"
 
 test("strict production rejects invalid master key and short owner secret without echoing values", () => {
   clearConfigEnv();
-  process.env.AGENTGUARD_STRICT_ENV = "1";
+  process.env.DDASHAGENT_STRICT_ENV = "1";
   process.env.DATABASE_URL =
-    "postgres://user:db-password-sentinel@localhost:5432/agentguard";
-  process.env.AGENTGUARD_MASTER_KEY = "not-valid-base64-sentinel";
-  process.env.AGENTGUARD_OWNER_SECRET = "short-owner-sentinel";
+    "postgres://user:db-password-sentinel@localhost:5432/ddashagent";
+  process.env.DDASHAGENT_MASTER_KEY = "not-valid-base64-sentinel";
+  process.env.DDASHAGENT_OWNER_SECRET = "short-owner-sentinel";
 
   const result = validateProductionConfig();
   assert.equal(result.ok, false);
@@ -133,8 +133,8 @@ test("strict production rejects invalid master key and short owner secret withou
     () => assertProductionConfig(),
     (error: unknown) => {
       assert.ok(error instanceof ConfigError);
-      assert.match(error.message, /AGENTGUARD_MASTER_KEY/);
-      assert.match(error.message, /AGENTGUARD_OWNER_SECRET/);
+      assert.match(error.message, /DDASHAGENT_MASTER_KEY/);
+      assert.match(error.message, /DDASHAGENT_OWNER_SECRET/);
       assert.ok(!error.message.includes("not-valid-base64-sentinel"));
       assert.ok(!error.message.includes("short-owner-sentinel"));
       assert.ok(!error.message.includes("db-password-sentinel"));
@@ -143,7 +143,7 @@ test("strict production rejects invalid master key and short owner secret withou
   );
 
   const wrongLength = Buffer.alloc(16, 7).toString("base64");
-  process.env.AGENTGUARD_MASTER_KEY = wrongLength;
+  process.env.DDASHAGENT_MASTER_KEY = wrongLength;
   assert.throws(
     () => getMasterKey(),
     (error: unknown) => {
@@ -157,11 +157,11 @@ test("strict production rejects invalid master key and short owner secret withou
 
 test("valid strict production configuration passes validation", () => {
   clearConfigEnv();
-  process.env.AGENTGUARD_STRICT_ENV = "1";
+  process.env.DDASHAGENT_STRICT_ENV = "1";
   Object.assign(process.env, { NODE_ENV: "production" });
-  process.env.DATABASE_URL = "postgres://user:pass@localhost:5432/agentguard";
-  process.env.AGENTGUARD_MASTER_KEY = generateMasterKey();
-  process.env.AGENTGUARD_OWNER_SECRET = "o".repeat(32);
+  process.env.DATABASE_URL = "postgres://user:pass@localhost:5432/ddashagent";
+  process.env.DDASHAGENT_MASTER_KEY = generateMasterKey();
+  process.env.DDASHAGENT_OWNER_SECRET = "o".repeat(32);
   assert.deepEqual(validateProductionConfig(), {
     ok: true,
     problems: [],
@@ -175,7 +175,7 @@ test("local demo mode allows implicit key generation without production secrets"
   clearConfigEnv();
   const dir = mkdtempSync(path.join(os.tmpdir(), "ag-local-key-"));
   try {
-    process.env.AGENTGUARD_PGLITE_DIR = dir;
+    process.env.DDASHAGENT_PGLITE_DIR = dir;
     assert.equal(isStrictProduction(), false);
     assert.doesNotThrow(() => assertProductionConfig());
     const key = getMasterKey();
@@ -189,8 +189,8 @@ test("local demo mode allows implicit key generation without production secrets"
 
 test("tenant secret decryption failures surface a clean config error", async () => {
   clearConfigEnv();
-  process.env.AGENTGUARD_TEST = "1";
-  process.env.AGENTGUARD_MASTER_KEY = generateMasterKey();
+  process.env.DDASHAGENT_TEST = "1";
+  process.env.DDASHAGENT_MASTER_KEY = generateMasterKey();
   await resetForTests();
   await migrate();
   const tenant = await ensureTenant({ slug: "decrypt-test", kind: "owner" });
@@ -198,7 +198,7 @@ test("tenant secret decryption failures surface a clean config error", async () 
   assert.ok(first.publicKeys.ed25519);
 
   const wrongKey = generateMasterKey();
-  process.env.AGENTGUARD_MASTER_KEY = wrongKey;
+  process.env.DDASHAGENT_MASTER_KEY = wrongKey;
   await assert.rejects(
     () => getTenantKeyMaterial(tenant.id),
     (error: unknown) => {

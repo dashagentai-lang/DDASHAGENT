@@ -25,7 +25,7 @@ import {
 } from "../src/lib/runtime.js";
 import { ensureSandboxTenant, ensureSeeded, type SeedSummary } from "../src/lib/seed.js";
 
-process.env.AGENTGUARD_TEST = "1";
+process.env.DDASHAGENT_TEST = "1";
 
 let seed: SeedSummary;
 

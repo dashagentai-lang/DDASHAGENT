@@ -24,7 +24,7 @@ import {
   getDailyVelocity,
 } from "../src/lib/runtime.js";
 
-process.env.AGENTGUARD_TEST = "1";
+process.env.DDASHAGENT_TEST = "1";
 
 let tenantId: string;
 let agent: Agent;
@@ -48,7 +48,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  delete process.env.AGENTGUARD_REQUIRE_AGENT_SIGNATURES;
+  delete process.env.DDASHAGENT_REQUIRE_AGENT_SIGNATURES;
   await resetForTests();
 });
 

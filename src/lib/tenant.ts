@@ -89,17 +89,17 @@ function iso(value: Date | string | null | undefined): string | null {
 
 function authKeySignature(): string {
   return [
-    process.env.AGENTGUARD_MASTER_KEY ?? "",
-    process.env.AGENTGUARD_TEST ?? "",
+    process.env.DDASHAGENT_MASTER_KEY ?? "",
+    process.env.DDASHAGENT_TEST ?? "",
     process.env.NODE_ENV ?? "",
     process.env.DATABASE_URL ?? "",
-    process.env.AGENTGUARD_STRICT_ENV ?? "",
-    process.env.AGENTGUARD_ALLOW_LOCAL_DEMO ?? "",
+    process.env.DDASHAGENT_STRICT_ENV ?? "",
+    process.env.DDASHAGENT_ALLOW_LOCAL_DEMO ?? "",
   ].join("|");
 }
 
 function localMasterKeyPath(): string {
-  const dir = process.env.AGENTGUARD_PGLITE_DIR?.trim() || ".pglite";
+  const dir = process.env.DDASHAGENT_PGLITE_DIR?.trim() || ".pglite";
   return path.join(dir, "master.key");
 }
 
@@ -134,7 +134,7 @@ export function getMasterKey(): Buffer {
     return Buffer.from(masterKeyCache.key);
   }
 
-  const configured = process.env.AGENTGUARD_MASTER_KEY?.trim();
+  const configured = process.env.DDASHAGENT_MASTER_KEY?.trim();
   let key: Buffer;
 
   if (configured) {
@@ -143,17 +143,17 @@ export function getMasterKey(): Buffer {
     } catch (error) {
       const reason = (error as Error).message;
       throw new ConfigError(
-        `AGENTGUARD_MASTER_KEY is not a valid base64-encoded 32-byte key: ${reason}`,
-        ["AGENTGUARD_MASTER_KEY"],
+        `DDASHAGENT_MASTER_KEY is not a valid base64-encoded 32-byte key: ${reason}`,
+        ["DDASHAGENT_MASTER_KEY"],
       );
     }
   } else if (isStrictProduction()) {
     throw new ConfigError(
-      "AGENTGUARD_MASTER_KEY is required in production mode (base64-encoded 32-byte key)",
-      ["AGENTGUARD_MASTER_KEY"],
+      "DDASHAGENT_MASTER_KEY is required in production mode (base64-encoded 32-byte key)",
+      ["DDASHAGENT_MASTER_KEY"],
     );
-  } else if (process.env.AGENTGUARD_TEST === "1") {
-    key = Buffer.from(sha256Hex("agentguard:test-master-key:v1"), "hex");
+  } else if (process.env.DDASHAGENT_TEST === "1") {
+    key = Buffer.from(sha256Hex("ddashagent:test-master-key:v1"), "hex");
   } else {
     key = loadOrCreateLocalMasterKey();
   }
@@ -244,8 +244,8 @@ export async function getTenantKeyMaterial(
     ownerSessionSecret = decryptSecret(sessionEnvelope, masterKey);
   } catch {
     throw new ConfigError(
-      "Unable to decrypt tenant secrets. Verify AGENTGUARD_MASTER_KEY matches the key used to initialize this database.",
-      ["AGENTGUARD_MASTER_KEY"],
+      "Unable to decrypt tenant secrets. Verify DDASHAGENT_MASTER_KEY matches the key used to initialize this database.",
+      ["DDASHAGENT_MASTER_KEY"],
     );
   }
 
@@ -350,12 +350,12 @@ function signSessionPayload(payloadPart: string, secret: string): string {
 }
 
 export async function resolveOwnerSecret(tenantId: string): Promise<string> {
-  const configured = process.env.AGENTGUARD_OWNER_SECRET?.trim();
+  const configured = process.env.DDASHAGENT_OWNER_SECRET?.trim();
   if (configured) return configured;
   if (isStrictProduction()) {
     throw new ConfigError(
-      "AGENTGUARD_OWNER_SECRET is required in production mode",
-      ["AGENTGUARD_OWNER_SECRET"],
+      "DDASHAGENT_OWNER_SECRET is required in production mode",
+      ["DDASHAGENT_OWNER_SECRET"],
     );
   }
   const material = await getTenantKeyMaterial(tenantId);

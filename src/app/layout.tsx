@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AgentGuard — AI Agent Authorization & Kill-Switch",
+  title: "DDASHAGENT — AI Agent Authorization & Kill-Switch",
   description:
     "Authorization, mandate and kill-switch control plane for financial AI agents, built for Indian fintech and BFSI teams.",
 };

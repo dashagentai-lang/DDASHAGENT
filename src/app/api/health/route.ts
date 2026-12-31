@@ -11,7 +11,7 @@ export async function GET() {
     await db.query("SELECT 1");
     return jsonResponse({
       ok: true,
-      service: "agentguard",
+      service: "ddashagent",
       version: "0.1.0",
       db: db.kind,
       mode: getRuntimeMode(),
@@ -19,7 +19,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error(
-      "[agentguard] health check failed:",
+      "[ddashagent] health check failed:",
       error instanceof Error ? error.message : String(error),
     );
     return errorResponse(503, "DB_UNAVAILABLE", "Database unavailable");

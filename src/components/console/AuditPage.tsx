@@ -120,7 +120,7 @@ export function AuditPage({
       const disposition = response.headers.get("content-disposition") ?? "";
       const match = /filename="?([^";]+)"?/i.exec(disposition);
       const filename =
-        match?.[1] ?? `agentguard-audit-export.${format}`;
+        match?.[1] ?? `ddashagent-audit-export.${format}`;
       const url = window.URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;

@@ -113,7 +113,7 @@ export type AuditVerificationResult = {
 };
 
 export function genesisHash(tenantId: string): string {
-  return sha256Hex(`agentguard:genesis:${tenantId}`);
+  return sha256Hex(`ddashagent:genesis:${tenantId}`);
 }
 
 function toIso(value: Date | string | number): string {

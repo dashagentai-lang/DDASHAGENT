@@ -104,7 +104,7 @@ export async function requireOwner(
 }
 
 export function isPublicSandboxMode(): boolean {
-  const flag = process.env.AGENTGUARD_PUBLIC_SANDBOX?.trim();
+  const flag = process.env.DDASHAGENT_PUBLIC_SANDBOX?.trim();
   if (flag === "1") return true;
   if (flag === "0") return false;
   return process.env.NODE_ENV === "production" || isStrictProduction();
@@ -162,7 +162,7 @@ export async function resolveViewer(request: Request): Promise<Viewer> {
   }
 
   if (
-    process.env.AGENTGUARD_PUBLIC_SANDBOX?.trim() === "0" &&
+    process.env.DDASHAGENT_PUBLIC_SANDBOX?.trim() === "0" &&
     (process.env.NODE_ENV === "production" || isStrictProduction())
   ) {
     throw new AccessError(

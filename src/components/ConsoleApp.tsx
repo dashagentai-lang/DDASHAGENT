@@ -2,7 +2,7 @@
 
 /*
  * Milestone 1 scaffold regression markers retained for tests/scaffold.test.ts:
- * AgentGuard console · Live decision flow · Recent decisions · POST /api/v1/authorize
+ * DDASHAGENT console · Live decision flow · Recent decisions · POST /api/v1/authorize
  * PRODUCTION-HARDENED · RBI RAAI · MeitY safeguards · Payouts Agent · KYC Agent ·
  * Collections Agent · issue_refund · kyc_override · Kill-switch wiring arrives in milestone 3
  */
@@ -235,17 +235,17 @@ export function ConsoleApp() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar" aria-label="AgentGuard sidebar">
+      <aside className="sidebar" aria-label="DDASHAGENT sidebar">
         <button
           type="button"
           className="brand"
           onClick={() => navigate("overview")}
-          aria-label="AgentGuard — go to overview"
+          aria-label="DDASHAGENT — go to overview"
         >
           <BrandMark />
           <span className="brand__text">
             <span className="brand__name">
-              Agent<em>Guard</em>
+              DDASH<em>AGENT</em>
             </span>
             <span className="brand__caption">Control plane for financial AI agents</span>
           </span>
@@ -430,7 +430,7 @@ export function ConsoleApp() {
           {bootLoading && !overview ? (
             <div className="boot-loading" role="status" aria-live="polite">
               <div className="card">
-                <LoadingBlock label="Connecting to AgentGuard…" />
+                <LoadingBlock label="Connecting to DDASHAGENT…" />
               </div>
               <SkeletonCards count={4} />
               <div className="card skeleton-panel">

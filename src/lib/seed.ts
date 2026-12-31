@@ -114,7 +114,7 @@ function buildHistoricalEvents(
       hoursAgo: 155.5,
       event: {
         actorType: "system",
-        actorId: "agentguard",
+        actorId: "ddashagent",
         eventType: "receipt.issued",
         action: "payout",
         amount: 4500,
@@ -187,7 +187,7 @@ function buildHistoricalEvents(
       hoursAgo: 143,
       event: {
         actorType: "system",
-        actorId: "agentguard",
+        actorId: "ddashagent",
         eventType: "receipt.issued",
         action: "issue_refund",
         amount: 12000,
@@ -248,7 +248,7 @@ function buildHistoricalEvents(
       hoursAgo: 119.5,
       event: {
         actorType: "system",
-        actorId: "agentguard",
+        actorId: "ddashagent",
         eventType: "receipt.issued",
         action: "credit_limit_change",
         amount: 20000,
@@ -325,7 +325,7 @@ function buildHistoricalEvents(
       hoursAgo: 95.5,
       event: {
         actorType: "system",
-        actorId: "agentguard",
+        actorId: "ddashagent",
         eventType: "receipt.issued",
         action: "send_collections_message",
         amount: 0,

@@ -26,16 +26,16 @@ import { POST as ownerLogout } from "../src/app/api/auth/logout/route.js";
 import { GET as sessionGet } from "../src/app/api/auth/session/route.js";
 import { GET as overviewGet } from "../src/app/api/console/overview/route.js";
 
-process.env.AGENTGUARD_TEST = "1";
+process.env.DDASHAGENT_TEST = "1";
 
 const OWNER_SECRET = "owner-test-secret-0123456789abcdef";
 const ENV_KEYS = [
-  "AGENTGUARD_OWNER_SECRET",
-  "AGENTGUARD_PUBLIC_SANDBOX",
+  "DDASHAGENT_OWNER_SECRET",
+  "DDASHAGENT_PUBLIC_SANDBOX",
   "NODE_ENV",
-  "AGENTGUARD_STRICT_ENV",
-  "AGENTGUARD_ALLOW_LOCAL_DEMO",
-  "AGENTGUARD_MASTER_KEY",
+  "DDASHAGENT_STRICT_ENV",
+  "DDASHAGENT_ALLOW_LOCAL_DEMO",
+  "DDASHAGENT_MASTER_KEY",
 ] as const;
 
 type Snapshot = Record<string, string | undefined>;
@@ -44,11 +44,11 @@ let snapshot: Snapshot;
 beforeEach(async () => {
   snapshot = {};
   for (const key of ENV_KEYS) snapshot[key] = process.env[key];
-  process.env.AGENTGUARD_TEST = "1";
-  process.env.AGENTGUARD_OWNER_SECRET = OWNER_SECRET;
-  delete process.env.AGENTGUARD_STRICT_ENV;
-  delete process.env.AGENTGUARD_ALLOW_LOCAL_DEMO;
-  delete process.env.AGENTGUARD_MASTER_KEY;
+  process.env.DDASHAGENT_TEST = "1";
+  process.env.DDASHAGENT_OWNER_SECRET = OWNER_SECRET;
+  delete process.env.DDASHAGENT_STRICT_ENV;
+  delete process.env.DDASHAGENT_ALLOW_LOCAL_DEMO;
+  delete process.env.DDASHAGENT_MASTER_KEY;
   Object.assign(process.env, { NODE_ENV: "test" });
   await resetForTests();
   await migrate();
@@ -103,7 +103,7 @@ test("owner session cookie signs, verifies, detects tampering and expiry", async
     null,
   );
 
-  process.env.AGENTGUARD_OWNER_SECRET = "different-owner-secret-0123456789abcd";
+  process.env.DDASHAGENT_OWNER_SECRET = "different-owner-secret-0123456789abcd";
   assert.equal(await verifyOwnerSession(token, { now: base + 1_000 }), null);
 });
 
@@ -145,13 +145,13 @@ test("production owner secret must come from env, not per-tenant material", asyn
   const material = await getTenantKeyMaterial(tenant.id);
   assert.ok(material.ownerSessionSecret.length > 0);
 
-  delete process.env.AGENTGUARD_OWNER_SECRET;
-  process.env.AGENTGUARD_STRICT_ENV = "1";
+  delete process.env.DDASHAGENT_OWNER_SECRET;
+  process.env.DDASHAGENT_STRICT_ENV = "1";
   await assert.rejects(
     () => resolveOwnerSecret(tenant.id),
     (error: unknown) => {
       assert.ok(error instanceof ConfigError);
-      assert.match(error.message, /AGENTGUARD_OWNER_SECRET/);
+      assert.match(error.message, /DDASHAGENT_OWNER_SECRET/);
       assert.ok(!error.message.includes(OWNER_SECRET));
       return true;
     },
@@ -159,7 +159,7 @@ test("production owner secret must come from env, not per-tenant material", asyn
 });
 
 test("owner login, session and logout endpoints issue and clear the cookie", async () => {
-  delete process.env.AGENTGUARD_PUBLIC_SANDBOX;
+  delete process.env.DDASHAGENT_PUBLIC_SANDBOX;
 
   const wrong = await ownerLogin(
     new Request("http://localhost/api/auth/owner", {
@@ -242,7 +242,7 @@ test("owner login, session and logout endpoints issue and clear the cookie", asy
 });
 
 test("public sandbox visitors get isolated tenants and cannot access owner data", async () => {
-  process.env.AGENTGUARD_PUBLIC_SANDBOX = "1";
+  process.env.DDASHAGENT_PUBLIC_SANDBOX = "1";
 
   const first = await overviewGet(
     new Request("http://localhost/api/console/overview"),
@@ -298,7 +298,7 @@ test("public sandbox visitors get isolated tenants and cannot access owner data"
 });
 
 test("production without public sandbox requires owner sign-in cleanly", async () => {
-  process.env.AGENTGUARD_PUBLIC_SANDBOX = "0";
+  process.env.DDASHAGENT_PUBLIC_SANDBOX = "0";
   Object.assign(process.env, { NODE_ENV: "production" });
   await assert.rejects(
     () => resolveViewer(new Request("http://localhost/api/console/overview")),

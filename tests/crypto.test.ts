@@ -81,7 +81,7 @@ test("random and encoding helpers behave correctly", () => {
   assert.match(randomHex(8), /^[0-9a-f]{16}$/);
   assert.match(randomId(), /^[0-9a-f-]{36}$/);
   assert.ok(randomId("agt_").startsWith("agt_"));
-  const encoded = base64Encode("agentguard");
+  const encoded = base64Encode("ddashagent");
   assert.equal(base64Encode(base64Decode(encoded)), encoded);
   assert.throws(() => base64Decode("not valid base64!!"), /base64/);
   assert.equal(constantTimeEqual("same", "same"), true);

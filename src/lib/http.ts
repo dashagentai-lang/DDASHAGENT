@@ -218,7 +218,7 @@ export function handleRouteError(error: unknown): NextResponse {
     });
   }
   console.error(
-    "[agentguard] route error:",
+    "[ddashagent] route error:",
     error instanceof Error ? error.message : String(error),
   );
   return errorResponse(500, "INTERNAL", "Unexpected error");

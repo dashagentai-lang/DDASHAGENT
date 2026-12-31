@@ -186,7 +186,7 @@ export function OverviewPage({
         <div className="page-head__text">
           <span className="eyebrow">Command center</span>
           <h2 className="page-head__title" id="overview-heading">
-            AgentGuard console
+            DDASHAGENT console
           </h2>
           <p className="page-head__desc">
             Authorize, constrain, and audit every rupee-moving action your AI agents

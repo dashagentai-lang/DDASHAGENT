@@ -1,6 +1,6 @@
 # Security
 
-AgentGuard is an authorization control plane for autonomous AI agents. It is a
+DDASHAGENT is an authorization control plane for autonomous AI agents. It is a
 reference implementation and is **not** a certified core-banking system. Do not
 connect it to live payment rails or real customer funds without the controls
 listed under "Limitations and pre-production requirements" below.
@@ -52,11 +52,11 @@ fix before public disclosure.
   core-banking, payment aggregation, or regulated lending. References to RBI
   responsible-AI guidance and MeitY AI-governance consultation are technical
   mapping notes only; those materials are voluntary/non-prescriptive guidance
-  or consultation inputs, not a mandate, and AgentGuard claims no compliance
+  or consultation inputs, not a mandate, and DDASHAGENT claims no compliance
   certification.
 - **Gateway integration**: the calling gateway or payment rail must enforce
   `decision === "ALLOW"`, require a valid short-lived signed receipt, verify it
-  via `/api/v1/verify-receipt`, and never act on an unverified decision. AgentGuard
+  via `/api/v1/verify-receipt`, and never act on an unverified decision. DDASHAGENT
   does not itself move money.
 - **Key management**: production deployments should wrap or replace the
   environment master key with an HSM/KMS-backed key lifecycle, rotate secrets,
@@ -66,10 +66,10 @@ fix before public disclosure.
 - **Rate limiting**: rate limits are sliding-window in-memory counters. They are
   per-process only and do not coordinate across multiple instances; use a
   shared limiter (e.g. Redis/gateway) in horizontally scaled deployments.
-- **Local demo login**: when `AGENTGUARD_PUBLIC_SANDBOX` is unset and
+- **Local demo login**: when `DDASHAGENT_PUBLIC_SANDBOX` is unset and
   `NODE_ENV !== "production"`, the local console defaults to owner convenience
   without a login, and the local master key may be auto-generated in
-  `AGENTGUARD_PGLITE_DIR`. Do not expose that mode to untrusted networks.
+  `DDASHAGENT_PGLITE_DIR`. Do not expose that mode to untrusted networks.
 - **Shared owner secret**: owner auth is a single shared secret with no user
   accounts, MFA, or RBAC. Put the console behind SSO/VPN or an auth proxy for
   production operator use.

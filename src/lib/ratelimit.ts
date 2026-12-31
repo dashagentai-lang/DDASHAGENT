@@ -85,27 +85,27 @@ function envLimit(name: string, fallback: number): number {
 
 export const RATE_LIMITS = {
   authorize: {
-    limit: envLimit("AGENTGUARD_RATE_LIMIT_AUTHORIZE", 120),
+    limit: envLimit("DDASHAGENT_RATE_LIMIT_AUTHORIZE", 120),
     windowMs: 60_000,
   },
   verifyReceipt: {
-    limit: envLimit("AGENTGUARD_RATE_LIMIT_VERIFY_RECEIPT", 60),
+    limit: envLimit("DDASHAGENT_RATE_LIMIT_VERIFY_RECEIPT", 60),
     windowMs: 60_000,
   },
   status: {
-    limit: envLimit("AGENTGUARD_RATE_LIMIT_STATUS", 120),
+    limit: envLimit("DDASHAGENT_RATE_LIMIT_STATUS", 120),
     windowMs: 60_000,
   },
   consoleRead: {
-    limit: envLimit("AGENTGUARD_RATE_LIMIT_CONSOLE_READ", 300),
+    limit: envLimit("DDASHAGENT_RATE_LIMIT_CONSOLE_READ", 300),
     windowMs: 60_000,
   },
   consoleWrite: {
-    limit: envLimit("AGENTGUARD_RATE_LIMIT_CONSOLE_WRITE", 120),
+    limit: envLimit("DDASHAGENT_RATE_LIMIT_CONSOLE_WRITE", 120),
     windowMs: 60_000,
   },
   ownerLogin: {
-    limit: envLimit("AGENTGUARD_RATE_LIMIT_OWNER_LOGIN", 10),
+    limit: envLimit("DDASHAGENT_RATE_LIMIT_OWNER_LOGIN", 10),
     windowMs: 60_000,
   },
 } as const;

@@ -735,7 +735,7 @@ async function authorizeInTransaction(
     ];
     await appendAuditEvent(t, tenantId, {
       actorType: "system",
-      actorId: "agentguard",
+      actorId: "ddashagent",
       eventType: "authorization.blocked",
       action: input.action,
       amount: input.amount,
@@ -765,7 +765,7 @@ async function authorizeInTransaction(
     ];
     await appendAuditEvent(t, tenantId, {
       actorType: "system",
-      actorId: "agentguard",
+      actorId: "ddashagent",
       eventType: "authorization.blocked",
       action: input.action,
       amount: input.amount,
@@ -890,7 +890,7 @@ async function authorizeInTransaction(
         );
         await appendAuditEvent(t, tenantId, {
           actorType: "system",
-          actorId: "agentguard",
+          actorId: "ddashagent",
           eventType: "approval.expired",
           action: approval.action,
           amount: approval.amount,
@@ -1175,7 +1175,7 @@ async function authorizeInTransaction(
 
     await appendAuditEvent(t, tenantId, {
       actorType: "system",
-      actorId: "agentguard",
+      actorId: "ddashagent",
       eventType: "receipt.issued",
       action: input.action,
       amount: input.amount,
@@ -1426,7 +1426,7 @@ export async function decideApproval(
       }
       await appendAuditEvent(t, tenantId, {
         actorType: "system",
-        actorId: "agentguard",
+        actorId: "ddashagent",
         eventType: "approval.expired",
         action: approval.action,
         amount: approval.amount,
@@ -1628,7 +1628,7 @@ export async function decideApproval(
       }
       await appendAuditEvent(t, tenantId, {
         actorType: "system",
-        actorId: "agentguard",
+        actorId: "ddashagent",
         eventType: "approval.recheck_failed",
         action: approval.action,
         amount: approval.amount,
@@ -1789,7 +1789,7 @@ export async function decideApproval(
 
     await appendAuditEvent(t, tenantId, {
       actorType: "system",
-      actorId: "agentguard",
+      actorId: "ddashagent",
       eventType: "receipt.issued",
       action: approval.action,
       amount: approval.amount,
@@ -1863,7 +1863,7 @@ export async function expireStaleApprovals(
       }
       await appendAuditEvent(t, tenantId, {
         actorType: "system",
-        actorId: "agentguard",
+        actorId: "ddashagent",
         eventType: "approval.expired",
         action: approval.action,
         amount: approval.amount,

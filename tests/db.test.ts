@@ -15,7 +15,7 @@ import {
   tx,
 } from "../src/lib/db.js";
 
-process.env.AGENTGUARD_TEST = "1";
+process.env.DDASHAGENT_TEST = "1";
 
 async function insertTenant(id: string, slug: string): Promise<void> {
   await query(

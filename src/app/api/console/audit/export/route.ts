@@ -48,7 +48,7 @@ export async function GET(request: Request) {
 
     const body = await exportAudit(viewer.tenant.id, format);
     const date = new Date().toISOString().slice(0, 10);
-    const filename = `agentguard-audit-${safeSlug(viewer.tenant.slug)}-${date}.${format}`;
+    const filename = `ddashagent-audit-${safeSlug(viewer.tenant.slug)}-${date}.${format}`;
     const response = withSecurityHeaders(
       new NextResponse(body, {
         status: 200,

@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      AGENTGUARD_TEST: "1"
+      DDASHAGENT_TEST: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,11 +32,11 @@ jobs:
 
       - name: Run tests
         env:
-          AGENTGUARD_TEST: "1"
+          DDASHAGENT_TEST: "1"
         run: npm test
 
       - name: Production build
         env:
-          AGENTGUARD_TEST: ""
+          DDASHAGENT_TEST: ""
           NEXT_TELEMETRY_DISABLED: "1"
         run: npm run build

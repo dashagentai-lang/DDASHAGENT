@@ -12,7 +12,7 @@ import { migrate, query, resetForTests, tx } from "../src/lib/db.js";
 import { ensureTenant } from "../src/lib/tenant.js";
 import { json } from "../src/lib/db.js";
 
-process.env.AGENTGUARD_TEST = "1";
+process.env.DDASHAGENT_TEST = "1";
 
 beforeEach(async () => {
   await resetForTests();

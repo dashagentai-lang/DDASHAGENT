@@ -78,7 +78,7 @@ test("internal route errors are generic and never echo error details", async () 
   console.error = () => undefined;
   try {
     const response = handleRouteError(
-      new Error("postgres://user:super-secret@db/agentguard failed"),
+      new Error("postgres://user:super-secret@db/ddashagent failed"),
     );
     assert.equal(response.status, 500);
     const text = await response.text();

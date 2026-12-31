@@ -37,17 +37,17 @@ import { verifyAuditChain } from "../src/lib/audit.js";
 import { POST as authorizeRoute } from "../src/app/api/v1/authorize/route.js";
 import { POST as verifyReceiptRoute } from "../src/app/api/v1/verify-receipt/route.js";
 
-process.env.AGENTGUARD_TEST = "1";
+process.env.DDASHAGENT_TEST = "1";
 
 let tenantId: string;
 let agent: Agent;
 let apiKey: string;
 
 const ENV_KEYS = [
-  "AGENTGUARD_REQUIRE_AGENT_SIGNATURES",
-  "AGENTGUARD_GATEWAY_KEY",
-  "AGENTGUARD_OWNER_SECRET",
-  "AGENTGUARD_PUBLIC_SANDBOX",
+  "DDASHAGENT_REQUIRE_AGENT_SIGNATURES",
+  "DDASHAGENT_GATEWAY_KEY",
+  "DDASHAGENT_OWNER_SECRET",
+  "DDASHAGENT_PUBLIC_SANDBOX",
 ] as const;
 type Snapshot = Record<string, string | undefined>;
 let snapshot: Snapshot;
@@ -56,7 +56,7 @@ beforeEach(async () => {
   snapshot = {};
   for (const key of ENV_KEYS) snapshot[key] = process.env[key];
   for (const key of ENV_KEYS) delete process.env[key];
-  process.env.AGENTGUARD_TEST = "1";
+  process.env.DDASHAGENT_TEST = "1";
   await resetForTests();
   await migrate();
   const tenant = await ensureTenant({ slug: "gateway-test", kind: "owner" });
@@ -145,7 +145,7 @@ test("API keys default to 90 days, rotation invalidates the old key, and paused/
 });
 
 test("required signatures reject missing key configuration and bad signatures", async () => {
-  process.env.AGENTGUARD_REQUIRE_AGENT_SIGNATURES = "1";
+  process.env.DDASHAGENT_REQUIRE_AGENT_SIGNATURES = "1";
   const body = await authorizeBody("req_sig_required_001");
   const timestamp = String(Date.now());
 
@@ -210,7 +210,7 @@ test("required signatures reject missing key configuration and bad signatures", 
     false,
   );
 
-  delete process.env.AGENTGUARD_REQUIRE_AGENT_SIGNATURES;
+  delete process.env.DDASHAGENT_REQUIRE_AGENT_SIGNATURES;
   const other = await createAgent(tenantId, { name: "No Key Agent", kind: "kyc" });
   await assert.rejects(
     () =>
@@ -554,7 +554,7 @@ test("verify-receipt route supports x-gateway-key and scopes tenant auth", async
     amount: 4_500,
   });
   const receiptId = allowed.receipt!.receipt_id;
-  process.env.AGENTGUARD_GATEWAY_KEY = "gateway-key-sentinel-001";
+  process.env.DDASHAGENT_GATEWAY_KEY = "gateway-key-sentinel-001";
 
   const wrongKey = await verifyReceiptRoute(
     new Request("http://localhost/api/v1/verify-receipt", {

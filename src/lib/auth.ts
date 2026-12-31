@@ -226,7 +226,7 @@ export function isAgentSignatureRequired(
 ): boolean {
   return (
     Boolean(agent.request_signature_required) ||
-    process.env.AGENTGUARD_REQUIRE_AGENT_SIGNATURES === "1"
+    process.env.DDASHAGENT_REQUIRE_AGENT_SIGNATURES === "1"
   );
 }
 
@@ -301,7 +301,7 @@ export async function authenticateAgentRequest(
 }
 
 export function verifyGatewayKey(header: string | null): boolean {
-  const configured = process.env.AGENTGUARD_GATEWAY_KEY?.trim();
+  const configured = process.env.DDASHAGENT_GATEWAY_KEY?.trim();
   if (!configured || !header) return false;
   try {
     return constantTimeEqual(header.trim(), configured);

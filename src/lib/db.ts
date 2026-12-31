@@ -49,8 +49,8 @@ type PGliteTx = {
 };
 
 type GlobalWithDb = typeof globalThis & {
-  __agentguardDbAdapter?: DbAdapter | null;
-  __agentguardDbPromise?: Promise<DbAdapter> | null;
+  __ddashagentDbAdapter?: DbAdapter | null;
+  __ddashagentDbPromise?: Promise<DbAdapter> | null;
 };
 
 function dbGlobal(): GlobalWithDb {
@@ -58,9 +58,9 @@ function dbGlobal(): GlobalWithDb {
 }
 
 export function isPg(): boolean {
-  const existing = dbGlobal().__agentguardDbAdapter;
+  const existing = dbGlobal().__ddashagentDbAdapter;
   if (existing) return existing.kind === "pg";
-  if (process.env.AGENTGUARD_TEST === "1") return false;
+  if (process.env.DDASHAGENT_TEST === "1") return false;
   return Boolean(process.env.DATABASE_URL?.trim());
 }
 
@@ -94,7 +94,7 @@ function makeExecutor(queryFn: DbExecutor["query"]): DbExecutor {
 
 async function createPGliteAdapter(inMemory: boolean): Promise<DbAdapter> {
   const { PGlite } = await import("@electric-sql/pglite");
-  const dataDir = process.env.AGENTGUARD_PGLITE_DIR?.trim() || ".pglite";
+  const dataDir = process.env.DDASHAGENT_PGLITE_DIR?.trim() || ".pglite";
   const instance: PGliteInstance = inMemory
     ? new PGlite()
     : new PGlite(dataDir);
@@ -207,25 +207,25 @@ async function createPgAdapter(connectionString: string): Promise<DbAdapter> {
 export async function getDb(): Promise<DbAdapter> {
   assertProductionConfig();
   const g = dbGlobal();
-  if (g.__agentguardDbAdapter) return g.__agentguardDbAdapter;
-  if (g.__agentguardDbPromise) return g.__agentguardDbPromise;
+  if (g.__ddashagentDbAdapter) return g.__ddashagentDbAdapter;
+  if (g.__ddashagentDbPromise) return g.__ddashagentDbPromise;
 
   const promise = (async () => {
-    const testMode = process.env.AGENTGUARD_TEST === "1";
+    const testMode = process.env.DDASHAGENT_TEST === "1";
     const databaseUrl = process.env.DATABASE_URL?.trim();
     const adapter =
       !testMode && databaseUrl
         ? await createPgAdapter(databaseUrl)
         : await createPGliteAdapter(testMode);
-    g.__agentguardDbAdapter = adapter;
+    g.__ddashagentDbAdapter = adapter;
     return adapter;
   })();
 
-  g.__agentguardDbPromise = promise;
+  g.__ddashagentDbPromise = promise;
   try {
     return await promise;
   } catch (error) {
-    g.__agentguardDbPromise = null;
+    g.__ddashagentDbPromise = null;
     throw error;
   }
 }
@@ -317,10 +317,10 @@ export async function listAppliedMigrations(): Promise<string[]> {
 
 export async function resetForTests(): Promise<void> {
   const g = dbGlobal();
-  const pending = g.__agentguardDbPromise;
-  const adapter = g.__agentguardDbAdapter;
-  g.__agentguardDbPromise = null;
-  g.__agentguardDbAdapter = null;
+  const pending = g.__ddashagentDbPromise;
+  const adapter = g.__ddashagentDbAdapter;
+  g.__ddashagentDbPromise = null;
+  g.__ddashagentDbAdapter = null;
   if (!adapter && pending) {
     try {
       const resolved = await pending;

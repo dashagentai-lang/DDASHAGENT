@@ -14,13 +14,13 @@ function percentile(sorted: number[], p: number): number {
 
 async function main() {
   let tempDir: string | null = null;
-  if (!process.env.AGENTGUARD_PGLITE_DIR?.trim()) {
-    tempDir = mkdtempSync(path.join(os.tmpdir(), "agentguard-bench-"));
-    process.env.AGENTGUARD_PGLITE_DIR = tempDir;
+  if (!process.env.DDASHAGENT_PGLITE_DIR?.trim()) {
+    tempDir = mkdtempSync(path.join(os.tmpdir(), "ddashagent-bench-"));
+    process.env.DDASHAGENT_PGLITE_DIR = tempDir;
   }
-  process.env.AGENTGUARD_ALLOW_LOCAL_DEMO = "1";
-  delete process.env.AGENTGUARD_TEST;
-  delete process.env.AGENTGUARD_STRICT_ENV;
+  process.env.DDASHAGENT_ALLOW_LOCAL_DEMO = "1";
+  delete process.env.DDASHAGENT_TEST;
+  delete process.env.DDASHAGENT_STRICT_ENV;
 
   const { migrate, closeDb } = await import("../src/lib/db.js");
   const { ensureTenant } = await import("../src/lib/tenant.js");

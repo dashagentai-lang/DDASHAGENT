@@ -92,7 +92,7 @@ async function request<T>(
   } catch {
     throw new ApiError(
       "NETWORK_ERROR",
-      "Unable to reach the AgentGuard server. Check your connection and try again.",
+      "Unable to reach the DDASHAGENT server. Check your connection and try again.",
       undefined,
       0,
     );
