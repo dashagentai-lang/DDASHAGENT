@@ -1,0 +1,1045 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m
+[0m$ [0mpwd && ls -la
+/home/debasishdash/AgentGuard-OpenCode
+total 20
+drwxrwxr-x  5 debasishdash debasishdash 4096 Dec 31 12:31 .
+drwxr-x--- 69 debasishdash debasishdash 4096 Dec 31 12:31 ..
+drwxrwxr-x  7 debasishdash debasishdash 4096 Dec 31 12:31 .git
+drwxrwxr-x  2 debasishdash debasishdash 4096 Dec 31 12:31 logs
+drwxrwxr-x  2 debasishdash debasishdash 4096 Dec 31 12:31 prompts
+[0m
+[0m$ [0mnode --version && npm --version && git status --short --branch
+v20.20.2
+10.8.2
+## No commits yet on master
+?? logs/
+?? prompts/
+[0m
+[0m# [0mTodos
+[•] Create Next.js 15 scaffold, config, and dependencies
+[ ] Build institutional design system in globals.css
+[ ] Implement ConsoleApp shell, pages, and responsive interactions
+[ ] Add scaffold tests and README
+[ ] Install dependencies and pass lint, tests, and build
+[ ] Smoke-test production server and verify rendered UI
+[0m
+[0m← [0mWrite package.json
+Wrote file successfully.
+[0m
+[0m← [0mWrite tsconfig.json
+Wrote file successfully.
+[0m
+[0m← [0mWrite next.config.ts
+Wrote file successfully.
+[0m
+[0m← [0mWrite .gitignore
+Wrote file successfully.
+[0m
+[0m← [0mWrite .env.example
+Wrote file successfully.
+[0m
+[0m← [0mWrite README.md
+Wrote file successfully.
+[0m
+[0m← [0mWrite src/app/layout.tsx
+Wrote file successfully.
+[0m
+[0m← [0mWrite src/app/page.tsx
+Wrote file successfully.
+[0m
+[0m← [0mWrite src/app/icon.svg
+Wrote file successfully.
+[0m
+[0m← [0mWrite src/app/globals.css
+Wrote file successfully.
+[0m
+[0m← [0mWrite src/components/ConsoleApp.tsx
+Wrote file successfully.
+[0m
+[0m← [0mEdit src/app/globals.css
+Index: /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
++++ /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
+@@ -867,9 +867,10 @@
+ .card__head {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+-  gap: 12px;
++  flex-wrap: wrap;
++  gap: 10px 12px;
+   padding: 15px 18px 13px;
+   border-bottom: 1px solid var(--border-soft);
+ }
+ 
+
+[0m
+[0m← [0mEdit src/app/globals.css
+Index: /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
++++ /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
+@@ -1089,12 +1089,17 @@
+ .overview-grid__wide {
+   grid-column: 1 / -1;
+ }
+ 
++.flow-card {
++  display: flex;
++  flex-direction: column;
++}
++
+ .flow-card .card__body {
+   display: flex;
++  flex: 1 1 auto;
+   flex-direction: column;
+-  height: calc(100% - 62px);
+   padding: 18px 18px 16px;
+ }
+ 
+ .flow {
+
+[0m
+[0m← [0mEdit src/app/globals.css
+Index: /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
++++ /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
+@@ -1909,12 +1909,8 @@
+ .api-grid {
+   grid-template-columns: minmax(0, 1fr);
+ }
+ 
+-.flow-card .card__body {
+-  height: auto;
+-}
+-
+ .flow-summary {
+   margin-top: 16px;
+ }
+ 
+
+[0m
+[0m← [0mWrite tests/scaffold.test.ts
+Wrote file successfully.
+[0m
+[0m# [0mTodos
+[✓] Create Next.js 15 scaffold, config, and dependencies
+[✓] Build institutional design system in globals.css
+[✓] Implement ConsoleApp shell, pages, and responsive interactions
+[✓] Add scaffold tests and README
+[•] Install dependencies and pass lint, tests, and build
+[ ] Smoke-test production server and verify rendered UI
+[0m
+[0m$ [0mnpm install
+added 50 packages, and audited 51 packages in 47s
+
+10 packages are looking for funding
+  run `npm fund` for details
+
+3 vulnerabilities (2 high, 1 critical)
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+[0m
+I'll run TypeScript lint (`npm run lint`) and the test suite (`npm test`) to validate the scaffold.
+[0m$ [0mnpm test
+> agentguard@0.1.0 test
+> AGENTGUARD_TEST=1 tsx --test tests/*.test.ts
+
+TAP version 13
+# Subtest: package.json defines the AgentGuard scaffold and scripts
+ok 1 - package.json defines the AgentGuard scaffold and scripts
+  ---
+  duration_ms: 1.102299
+  ...
+# Subtest: globals.css contains the institutional light-theme tokens
+ok 2 - globals.css contains the institutional light-theme tokens
+  ---
+  duration_ms: 0.472427
+  ...
+# Subtest: globals.css defines the shared console component classes
+ok 3 - globals.css defines the shared console component classes
+  ---
+  duration_ms: 0.791693
+  ...
+# Subtest: app shell renders the milestone 1 console content
+ok 4 - app shell renders the milestone 1 console content
+  ---
+  duration_ms: 0.491006
+  ...
+# Subtest: env example exposes only empty placeholders and the sandbox opt-in
+ok 5 - env example exposes only empty placeholders and the sandbox opt-in
+  ---
+  duration_ms: 0.271918
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 295.031426
+[0m
+[0m$ [0mnpm run lint
+> agentguard@0.1.0 lint
+> tsc --noEmit
+[0m
+[0m$ [0mNEXT_TELEMETRY_DISABLED=1 npm run build
+> agentguard@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.9
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 3.7s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/5) ...
+   Generating static pages (1/5) 
+   Generating static pages (2/5) 
+   Generating static pages (3/5) 
+ ✓ Generating static pages (5/5)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    7.64 kB         110 kB
+├ ○ /_not-found                            990 B         103 kB
+└ ○ /icon.svg                                0 B            0 B
++ First Load JS shared by all             102 kB
+  ├ chunks/255-cb395327542b56ef.js       45.9 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)           1.9 kB
+
+
+○  (Static)  prerendered as static content
+[0m
+[0m$ [0mPORT=3921 NEXT_TELEMETRY_DISABLED=1 npm start > .next/start-test.log 2>&1 &
+pid=$!
+ready=0
+for i in $(seq 1 40); do
+  if curl -fsS http://127.0.0.1:3921/ -o .next/start-test.html; then ready=1; break; fi
+  sleep 0.5
+done
+if [ "$ready" -ne 1 ]; then
+  echo "server failed to become ready"
+  cat .next/start-test.log
+  kill "$pid" 2>/dev/null || true
+  exit 1
+fi
+curl -sI http://127.0.0.1:3921/ | sed -n '1,8p'
+grep -o 'AgentGuard' .next/start-test.html | head -n 3
+grep -c 'AgentGuard console' .next/start-test.html
+kill "$pid" 2>/dev/null || true
+wait "$pid" 2>/dev/null || true
+cat .next/start-test.log
+curl: (7) Failed to connect to 127.0.0.1 port 3921 after 0 ms: Couldn't connect to server
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+Cache-Control: s-maxage=31536000
+AgentGuard
+AgentGuard
+AgentGuard
+1
+
+> agentguard@0.1.0 start
+> next start
+
+   ▲ Next.js 15.5.9
+   - Local:        http://localhost:3921
+   - Network:      http://192.168.31.100:3921
+
+ ✓ Starting...
+ ✓ Ready in 431ms
+[0m
+[0m$ [0mfor bin in chromium chromium-browser google-chrome google-chrome-stable firefox playwright; do command -v "$bin" 2>/dev/null || true; done; curl -s -o /dev/null -w '%{http_code}\n' --max-time 2 http://127.0.0.1:3921/ || true
+/usr/bin/google-chrome
+/usr/bin/google-chrome-stable
+/usr/bin/firefox
+200
+[0m
+[0m$ [0mgit status --short && find . -maxdepth 3 -type f -not -path './node_modules/*' -not -path './.next/*' -not -path './.git/*' -not -path './logs/*' -not -path './prompts/*' | sort
+?? .env.example
+?? .gitignore
+?? README.md
+?? next.config.ts
+?? package-lock.json
+?? package.json
+?? prompts/
+?? src/
+?? tests/
+?? tsconfig.json
+./.env.example
+./.gitignore
+./next.config.ts
+./next-env.d.ts
+./package.json
+./package-lock.json
+./README.md
+./src/app/globals.css
+./src/app/icon.svg
+./src/app/layout.tsx
+./src/app/page.tsx
+./src/components/ConsoleApp.tsx
+./tests/scaffold.test.ts
+./tsconfig.json
+./tsconfig.tsbuildinfo
+[0m
+[0m$ [0mfuser -k 3921/tcp 2>/dev/null || true; sleep 0.5; curl -s -o /dev/null -w '%{http_code}\n' --max-time 2 http://127.0.0.1:3921/ || true; node -e 'console.log("WebSocket:", typeof WebSocket)'
+51622000
+WebSocket: undefined
+[0m
+[0m$ [0mnode node_modules/next/dist/bin/next start -p 3921 > .next/start-test.log 2>&1 &
+echo $! > .next/server.pid
+for i in $(seq 1 40); do
+  if curl -fsS -o /dev/null http://127.0.0.1:3921/; then break; fi
+  sleep 0.25
+done
+cat .next/server.pid
+curl -sI http://127.0.0.1:3921/ | sed -n '1,2p'
+google-chrome --version
+curl: (7) Failed to connect to 127.0.0.1 port 3921 after 0 ms: Couldn't connect to server
+51720
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Google Chrome 159.0.8154.112
+[0m
+[0m$ [0mgoogle-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1440,900 --screenshot=.next/overview-1440.png http://127.0.0.1:3921/ > .next/chrome-1440.out 2> .next/chrome-1440.err; echo "exit=$?"; file .next/overview-1440.png; wc -c .next/chrome-1440.err .next/chrome-1440.out
+exit=0
+.next/overview-1440.png: PNG image data, 1440 x 900, 8-bit/color RGB, non-interlaced
+326 .next/chrome-1440.err
+  0 .next/chrome-1440.out
+326 total
+[0m
+[0m$ [0mgoogle-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=390,844 --screenshot=.next/overview-390.png http://127.0.0.1:3921/ > .next/chrome-390.out 2> .next/chrome-390.err; echo "exit=$?"; file .next/overview-390.png; wc -c .next/chrome-390.err .next/chrome-390.out
+exit=0
+.next/overview-390.png: PNG image data, 390 x 844, 8-bit/color RGB, non-interlaced
+324 .next/chrome-390.err
+  0 .next/chrome-390.out
+324 total
+[0m
+[0m→ [0mRead .next/overview-1440.png
+[0m→ [0mRead .next/overview-390.png
+[0m
+[0m$ [0mcat .next/chrome-1440.err; echo '---'; cat .next/chrome-390.err; echo '--- server log'; cat .next/start-test.log
+[51770:51770:1231/123904.316333:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.Get: object_path= /org/freedesktop/portal/desktop: org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.GlobalShortcuts”
+265583 bytes written to file .next/overview-1440.png
+---
+[51991:51991:1231/123904.872827:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.Get: object_path= /org/freedesktop/portal/desktop: org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.GlobalShortcuts”
+89433 bytes written to file .next/overview-390.png
+--- server log
+   ▲ Next.js 15.5.9
+   - Local:        http://localhost:3921
+   - Network:      http://192.168.31.100:3921
+
+ ✓ Starting...
+ ✓ Ready in 432ms
+[0m
+[0m$ [0mnode --experimental-websocket -e 'console.log(typeof WebSocket)' 2>&1; npm ls ws playwright-core puppeteer-core --depth=0 2>&1 | head -n 20
+function
+agentguard@0.1.0 /home/debasishdash/AgentGuard-OpenCode
+`-- (empty)
+[0m
+[0m$ [0mgoogle-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1440,1300 --screenshot=.next/overview-1440-full.png http://127.0.0.1:3921/ > .next/chrome-full.out 2> .next/chrome-full.err; echo "exit=$?"; file .next/overview-1440-full.png
+exit=0
+.next/overview-1440-full.png: PNG image data, 1440 x 1300, 8-bit/color RGB, non-interlaced
+[0m
+[0m← [0mWrite .next/cdp-verify.mjs
+Wrote file successfully.
+[0m
+[0m$ [0mgoogle-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --remote-debugging-port=9333 --user-data-dir="$PWD/.next/chrome-cdp-profile" --window-size=1440,900 about:blank > .next/chrome-cdp.out 2> .next/chrome-cdp.err &
+echo $! > .next/chrome-cdp.pid
+for i in $(seq 1 40); do
+  if curl -fsS http://127.0.0.1:9333/json/version > /dev/null 2>&1; then break; fi
+  sleep 0.25
+done
+node --experimental-websocket .next/cdp-verify.mjs; status=$?
+echo "cdp_exit=$status"
+exit $status
+{
+  "checks": {
+    "desktopOverview": {
+      "topbarTitle": "Overview",
+      "pageHeading": "AgentGuard console",
+      "activeNav": "Overview",
+      "kpiLabels": [
+        "Active agents",
+        "Decisions today",
+        "Blocked / paused",
+        "Pending approvals"
+      ],
+      "kpiValues": [
+        "4",
+        "128",
+        "7",
+        "2"
+      ],
+      "decisions": [
+        [
+          "issue_refund2 min ago",
+          "Payouts Agent",
+          "₹18,000",
+          "PAUSED"
+        ],
+        [
+          "kyc_override6 min ago",
+          "KYC Agent",
+          "—",
+          "BLOCKED"
+        ],
+        [
+          "payout9 min ago",
+          "Collections Agent",
+          "₹4,500",
+          "ALLOWED"
+        ]
+      ],
+      "placeholderTitle": null,
+      "placeholderActionCount": 0,
+      "enabledPlaceholderActions": 0,
+      "capabilityCount": 0,
+      "toast": null,
+      "overflow": 0,
+      "images": 0,
+      "hashLinks": 0,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "returnedToOverview": "AgentGuard console",
+    "pagesVisited": [
+      "Agents",
+      "Mandates",
+      "Approvals",
+      "Audit Ledger",
+      "Kill Switch",
+      "API Playground"
+    ],
+    "toastAutoHide": true,
+    "mobileWidth": 390
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "exceptions": [],
+  "logErrors": [],
+  "failedRequests": [],
+  "badResponses": [],
+  "externalRequests": [],
+  "requestCount": 8,
+  "failures": [
+    "issue_refund PAUSED row missing",
+    "kyc_override BLOCKED row missing",
+    "payout ALLOWED row missing"
+  ],
+  "result": "FAIL"
+}
+cdp_exit=1
+[0m
+[0m← [0mEdit .next/cdp-verify.mjs
+Index: /home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs
++++ /home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs
+@@ -134,9 +134,9 @@
+ activeNav: text('.nav-item.is-active'),
+ kpiLabels: [...document.querySelectorAll('.kpi-card__label')].map((el) => el.textContent.trim()),
+ kpiValues: [...document.querySelectorAll('.kpi-card__value')].map((el) => el.textContent.trim()),
+ decisions: [...document.querySelectorAll('.table--decisions tbody tr')].map((row) =>
+-  [...row.querySelectorAll('td')].map((cell) => cell.textContent.replace(/\\s+/g, ' ').trim()),
++  [...row.querySelectorAll('td')].map((cell) => cell.innerText.replace(/\\s+/g, ' ').trim()),
+ ),
+ placeholderTitle: text('.placeholder-title'),
+ placeholderActionCount: document.querySelectorAll('.placeholder-actions button').length,
+ enabledPlaceholderActions: [...document.querySelectorAll('.placeholder-actions button')].filter((btn) => !btn.disabled).length,
+
+[0m
+[0m$ [0mnode --experimental-websocket .next/cdp-verify.mjs; status=$?; echo "cdp_exit=$status"; exit $status
+file:///home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs:18
+  throw new Error("No CDP page target became available");
+        ^
+
+Error: No CDP page target became available
+    at getPageTarget (file:///home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs:18:9)
+    at async file:///home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs:21:16
+
+Node.js v20.20.2
+cdp_exit=1
+[0m
+[0m$ [0mps -p "$(cat .next/chrome-cdp.pid)" -o pid=,stat=,cmd= 2>/dev/null || echo "chrome not running"; curl -s -o /dev/null -w 'server=%{http_code}\n' http://127.0.0.1:3921/; curl -s -o /dev/null -w 'cdp=%{http_code}\n' http://127.0.0.1:9333/json/version || true; tail -n 8 .next/chrome-cdp.err
+chrome not running
+server=200
+cdp=000
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/4bfe74fa-d4d7-4da3-ac52-a0819c7404ce
+[52677:52677:1231/124015.672432:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.Get: object_path= /org/freedesktop/portal/desktop: org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.GlobalShortcuts”
+[0m
+[0m$ [0mgoogle-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --remote-debugging-port=9333 --user-data-dir="$PWD/.next/chrome-cdp-profile" --window-size=1440,900 about:blank > .next/chrome-cdp.out 2> .next/chrome-cdp.err &
+echo $! > .next/chrome-cdp.pid
+for i in $(seq 1 40); do
+  if curl -fsS http://127.0.0.1:9333/json/version > /dev/null 2>&1; then break; fi
+  sleep 0.25
+done
+node --experimental-websocket .next/cdp-verify.mjs; status=$?
+echo "cdp_exit=$status"
+exit $status
+{
+  "checks": {
+    "desktopOverview": {
+      "topbarTitle": "Overview",
+      "pageHeading": "AgentGuard console",
+      "activeNav": "Overview",
+      "kpiLabels": [
+        "Active agents",
+        "Decisions today",
+        "Blocked / paused",
+        "Pending approvals"
+      ],
+      "kpiValues": [
+        "4",
+        "128",
+        "7",
+        "2"
+      ],
+      "decisions": [
+        [
+          "issue_refund 2 min ago",
+          "Payouts Agent",
+          "₹18,000",
+          "PAUSED"
+        ],
+        [
+          "kyc_override 6 min ago",
+          "KYC Agent",
+          "—",
+          "BLOCKED"
+        ],
+        [
+          "payout 9 min ago",
+          "Collections Agent",
+          "₹4,500",
+          "ALLOWED"
+        ]
+      ],
+      "placeholderTitle": null,
+      "placeholderActionCount": 0,
+      "enabledPlaceholderActions": 0,
+      "capabilityCount": 0,
+      "toast": null,
+      "overflow": 0,
+      "images": 0,
+      "hashLinks": 0,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "returnedToOverview": "AgentGuard console",
+    "pagesVisited": [
+      "Agents",
+      "Mandates",
+      "Approvals",
+      "Audit Ledger",
+      "Kill Switch",
+      "API Playground"
+    ],
+    "toastAutoHide": true,
+    "mobileWidth": 390
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "exceptions": [],
+  "logErrors": [],
+  "failedRequests": [],
+  "badResponses": [],
+  "externalRequests": [],
+  "requestCount": 7,
+  "failures": [
+    "issue_refund PAUSED row missing",
+    "kyc_override BLOCKED row missing",
+    "payout ALLOWED row missing"
+  ],
+  "result": "FAIL"
+}
+cdp_exit=1
+[0m
+[0m← [0mEdit .next/cdp-verify.mjs
+Index: /home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs
++++ /home/debasishdash/AgentGuard-OpenCode/.next/cdp-verify.mjs
+@@ -191,17 +191,26 @@
+ );
+ check(overview.kpiLabels.length === 4, "overview should show 4 KPI cards");
+ check(overview.decisions.length === 3, "overview should show 3 recent decisions");
+ check(
+-  overview.decisions.some((row) => row.includes("issue_refund") && row.join(" ").includes("PAUSED")),
++  overview.decisions.some((row) => {
++    const text = row.join(" ");
++    return text.includes("issue_refund") && text.includes("PAUSED");
++  }),
+   "issue_refund PAUSED row missing",
+ );
+ check(
+-  overview.decisions.some((row) => row.includes("kyc_override") && row.join(" ").includes("BLOCKED")),
++  overview.decisions.some((row) => {
++    const text = row.join(" ");
++    return text.includes("kyc_override") && text.includes("BLOCKED");
++  }),
+   "kyc_override BLOCKED row missing",
+ );
+ check(
+-  overview.decisions.some((row) => row.includes("payout") && row.join(" ").includes("ALLOWED")),
++  overview.decisions.some((row) => {
++    const text = row.join(" ");
++    return text.includes("payout") && text.includes("ALLOWED");
++  }),
+   "payout ALLOWED row missing",
+ );
+ check(overview.toast === null, "no toast should be visible on first render");
+ check(overview.images === 0, "console must not use raster images");
+
+[0m
+[0m$ [0mgoogle-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --remote-debugging-port=9333 --user-data-dir="$PWD/.next/chrome-cdp-profile" --window-size=1440,900 about:blank > .next/chrome-cdp.out 2> .next/chrome-cdp.err &
+echo $! > .next/chrome-cdp.pid
+for i in $(seq 1 40); do
+  if curl -fsS http://127.0.0.1:9333/json/version > /dev/null 2>&1; then break; fi
+  sleep 0.25
+done
+node --experimental-websocket .next/cdp-verify.mjs > .next/cdp-result.json; status=$?
+cat .next/cdp-result.json
+echo "cdp_exit=$status"
+exit $status
+{
+  "checks": {
+    "desktopOverview": {
+      "topbarTitle": "Overview",
+      "pageHeading": "AgentGuard console",
+      "activeNav": "Overview",
+      "kpiLabels": [
+        "Active agents",
+        "Decisions today",
+        "Blocked / paused",
+        "Pending approvals"
+      ],
+      "kpiValues": [
+        "4",
+        "128",
+        "7",
+        "2"
+      ],
+      "decisions": [
+        [
+          "issue_refund 2 min ago",
+          "Payouts Agent",
+          "₹18,000",
+          "PAUSED"
+        ],
+        [
+          "kyc_override 6 min ago",
+          "KYC Agent",
+          "—",
+          "BLOCKED"
+        ],
+        [
+          "payout 9 min ago",
+          "Collections Agent",
+          "₹4,500",
+          "ALLOWED"
+        ]
+      ],
+      "placeholderTitle": null,
+      "placeholderActionCount": 0,
+      "enabledPlaceholderActions": 0,
+      "capabilityCount": 0,
+      "toast": null,
+      "overflow": 0,
+      "images": 0,
+      "hashLinks": 0,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "returnedToOverview": "AgentGuard console",
+    "pagesVisited": [
+      "Agents",
+      "Mandates",
+      "Approvals",
+      "Audit Ledger",
+      "Kill Switch",
+      "API Playground"
+    ],
+    "toastAutoHide": true,
+    "mobileWidth": 390
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "exceptions": [],
+  "logErrors": [],
+  "failedRequests": [],
+  "badResponses": [],
+  "externalRequests": [],
+  "requestCount": 7,
+  "failures": [],
+  "result": "PASS"
+}
+cdp_exit=0
+[0m
+[0m→ [0mRead .next/cdp-agents-1440.png
+[0m→ [0mRead .next/cdp-kill-switch-1440.png
+[0m→ [0mRead .next/overview-1440-full.png
+[0m→ [0mRead .next/cdp-overview-390.png
+[0m
+[0m← [0mEdit src/app/globals.css
+Index: /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
++++ /home/debasishdash/AgentGuard-OpenCode/src/app/globals.css
+@@ -4,9 +4,9 @@
+ --surface-soft: #f1f5f9;
+ --ink: #0f172a;
+ --ink-soft: #334155;
+ --muted: #64748b;
+---muted-light: #94a3b8;
++--muted-light: #64748b;
+ --border: #e2e8f0;
+ --border-soft: #f1f5f9;
+ 
+ --indigo-900: #312e81;
+
+[0m
+[0m$ [0mnode - <<'NODE'
+const fs = require('fs');
+const file = 'src/app/globals.css';
+let css = fs.readFileSync(file, 'utf8');
+css = css.replace(/\n  --muted-light: #64748b;/, '');
+css = css.replaceAll('var(--muted-light)', 'var(--muted)');
+fs.writeFileSync(file, css);
+console.log('remaining muted-light refs:', (css.match(/muted-light/g) || []).length);
+NODE
+remaining muted-light refs: 0
+[0m
+[0m$ [0mgrep -n "muted" src/app/globals.css | head -n 12
+7:  --muted: #64748b;
+145:.muted {
+146:  color: var(--muted);
+215:  color: var(--muted);
+273:  color: var(--muted);
+278:  color: var(--muted);
+295:  color: var(--muted);
+422:  color: var(--muted);
+436:  color: var(--muted);
+486:  color: var(--muted);
+847:  color: var(--muted);
+893:  color: var(--muted);
+[0m
+[0m$ [0mfor f in .next/server.pid .next/chrome-cdp.pid; do if [ -f "$f" ]; then pid=$(cat "$f"); ps -p "$pid" -o pid=,cmd= 2>/dev/null || true; kill "$pid" 2>/dev/null || true; fi; done
+sleep 0.5
+curl -s -o /dev/null -w 'server_after_stop=%{http_code}\n' --max-time 1 http://127.0.0.1:3921/ || true
+fuser 3921/tcp 2>/dev/null || true
+fuser 9333/tcp 2>/dev/null || true
+51720 next-server (v15.5.9)
+  53385 /opt/google/chrome/chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --remote-debugging-port=9333 --user-data-dir=/home/debasishdash/AgentGuard-OpenCode/.next/chrome-cdp-profile --window-size=1440,900 --noerrdialogs --no-first-run --ozone-platform=headless --ozone-override-screen-size=800,600 about:blank
+server_after_stop=000
+[0m
+[0m$ [0mnpm ls --depth=0 2>&1 | sed -n '1,30p'; echo '---'; npm audit --omit=dev 2>&1 | sed -n '1,60p'
+agentguard@0.1.0 /home/debasishdash/AgentGuard-OpenCode
++-- @electric-sql/pglite@0.6.4
++-- @noble/curves@2.5.2
++-- @noble/hashes@2.5.1
++-- @noble/post-quantum@0.8.2
++-- @types/node@20.19.43
++-- @types/pg@8.23.1
++-- @types/react-dom@19.3.0
++-- @types/react@19.3.4
++-- next@15.5.9
++-- pg@8.23.1
++-- react-dom@19.1.0
++-- react@19.1.0
++-- tsx@4.23.18
++-- typescript@5.9.3
+`-- zod@4.6.7
+
+---
+# npm audit report
+
+next  <=16.3.0-preview.10
+Severity: critical
+Next.js self-hosted applications vulnerable to DoS via Image Optimizer remotePatterns configuration - https://github.com/advisories/GHSA-9g9p-9gw9-jx7f
+Next.js HTTP request deserialization can lead to DoS when using insecure React Server Components - https://github.com/advisories/GHSA-h25m-26qc-wcjf
+Next.js: HTTP request smuggling in rewrites - https://github.com/advisories/GHSA-ggv3-7p47-pfv8
+Next.js: Unbounded next/image disk cache growth can exhaust storage - https://github.com/advisories/GHSA-3x4c-7xq6-9pq8
+Next.js has a Denial of Service with Server Components - https://github.com/advisories/GHSA-q4gf-8mx6-v5v3
+Next.js Vulnerable to Denial of Service with Server Components - https://github.com/advisories/GHSA-8h8q-6873-q5fj
+Next.js's Middleware / Proxy redirects can be cache-poisoned - https://github.com/advisories/GHSA-3g8h-86w9-wvmq
+Next.js vulnerable to cross-site scripting in App Router applications using CSP nonces - https://github.com/advisories/GHSA-ffhc-5mcf-pf4q
+Next.js vulnerable to cache poisoning via collisions in React Server Component cache-busting - https://github.com/advisories/GHSA-vfv6-92ff-j949
+Next.js has cross-site scripting in beforeInteractive scripts with untrusted input - https://github.com/advisories/GHSA-gx5p-jg67-6x7h
+Next.js vulnerable to Denial of Service via connection exhaustion in applications using Cache Components - https://github.com/advisories/GHSA-mg66-mrh9-m8jx
+Next.js has a Denial of Service in the Image Optimization API - https://github.com/advisories/GHSA-h64f-5h5j-jqjh
+Next.js vulnerable to server-side request forgery in applications using WebSocket upgrades - https://github.com/advisories/GHSA-c4j6-fc7j-m34r
+Next.js has a Middleware / Proxy bypass through dynamic route parameter injection - https://github.com/advisories/GHSA-492v-c6pp-mqqv
+Next.js vulnerable to cache poisoning in React Server Component responses - https://github.com/advisories/GHSA-wfc6-r584-vfw7
+Next.js has a Middleware / Proxy bypass in App Router applications via segment-prefetch routes - https://github.com/advisories/GHSA-267c-6grr-h53f
+Next.js has a Middleware / Proxy bypass in Pages Router applications using i18n - https://github.com/advisories/GHSA-36qx-fr4f-26g5
+Next.js: Denial of Service in App Router using Server Actions - https://github.com/advisories/GHSA-m99w-x7hq-7vfj
+Next.js: Server-Side Request Forgery in Server Actions on custom servers - https://github.com/advisories/GHSA-89xv-2m56-2m9x
+Next.js: Cache confusion of response bodies for requests with bodies - https://github.com/advisories/GHSA-68g3-v927-f742
+Next.js: Cache confusion of response bodies for requests with bodies containing invalid UTF-8 byte sequences - https://github.com/advisories/GHSA-4633-3j49-mh5q
+Next.js: Unbounded Server Action payload in Edge runtime - https://github.com/advisories/GHSA-4c39-4ccg-62r3
+Next.js: Server-Side Request Forgery in rewrites via attacker-controlled destination hostname - https://github.com/advisories/GHSA-p9j2-gv94-2wf4
+Next.js: Denial of Service in the Image Optimization API using SVGs - https://github.com/advisories/GHSA-q8wf-6r8g-63ch
+Next.js: Unauthenticated disclosure of internal Server Function endpoints - https://github.com/advisories/GHSA-955p-x3mx-jcvp
+Next.js: Unauthenticated Remote Code Execution on windows-hosted servers - https://github.com/advisories/GHSA-p293-qw3h-jr36
+Next.js: Unauthenticated Remote Code Execution in Image Optimization API when AVIF files are used - https://github.com/advisories/GHSA-2xp9-vwfh-vxw4
+Next.js has cache poisoning of SSG and ISR pages in self-hosted applications - https://github.com/advisories/GHSA-4jqv-mc3x-m676
+Next.js has cache poisoning in SSG/ISR rendering that leads to cross-user content substitution and persistent denial of service - https://github.com/advisories/GHSA-mcj8-r9mp-w47p
+Next.js: Unauthenticated Remote Code Execution in Image Optimization API when SVG files are used - https://github.com/advisories/GHSA-2464-fhr4-w9xw
+Next.js: Denial of Service in App Router using Server Actions - https://github.com/advisories/GHSA-p3m5-59mp-jv5r
+Next.js has a Middleware / Proxy bypass in App Router applications via segment-prefetch routes - Incomplete Fix Follow-Up - https://github.com/advisories/GHSA-26hh-7cqf-hhc6
+Next.js: SVG rejection bypass in the image optimization - https://github.com/advisories/GHSA-7qx7-33qx-rqx2
+Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes - https://github.com/advisories/GHSA-f3mh-rxg3-f5g2
+Next.js: Cross-client response injection and disclosure in self-hosted Next.js applications forwarding fetched responses - https://github.com/advisories/GHSA-pc58-hwjq-p385
+Depends on vulnerable versions of postcss
+Depends on vulnerable versions of sharp
+fix available via `npm audit fix --force`
+Will install next@15.5.31, which is outside the stated dependency range
+node_modules/next
+
+postcss  <=8.5.22
+Severity: high
+PostCSS has XSS via Unescaped </style> in its CSS Stringify Output - https://github.com/advisories/GHSA-qx2v-qp2m-jg93
+PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments - https://github.com/advisories/GHSA-6g55-p6wh-862q
+PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset - https://github.com/advisories/GHSA-fxqj-rqcc-2cmp
+PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure - https://github.com/advisories/GHSA-r28c-9q8g-f849
+fix available via `npm audit fix --force`
+Will install next@15.5.31, which is outside the stated dependency range
+node_modules/postcss
+
+sharp  <=0.35.5-rc.1
+Severity: high
+sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591 - https://github.com/advisories/GHSA-f88m-g3jw-g9cj
+sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545 - https://github.com/advisories/GHSA-rgj7-g3m4-5g8c
+sharp : Vulnerability in librsvg dependency CVE-2026-96889 - https://github.com/advisories/GHSA-wq5f-xc86-pv6w
+[0m
+[0m$ [0mnpm test
+> agentguard@0.1.0 test
+> AGENTGUARD_TEST=1 tsx --test tests/*.test.ts
+
+TAP version 13
+# Subtest: package.json defines the AgentGuard scaffold and scripts
+ok 1 - package.json defines the AgentGuard scaffold and scripts
+  ---
+  duration_ms: 1.564642
+  ...
+# Subtest: globals.css contains the institutional light-theme tokens
+ok 2 - globals.css contains the institutional light-theme tokens
+  ---
+  duration_ms: 0.476216
+  ...
+# Subtest: globals.css defines the shared console component classes
+ok 3 - globals.css defines the shared console component classes
+  ---
+  duration_ms: 0.691618
+  ...
+# Subtest: app shell renders the milestone 1 console content
+ok 4 - app shell renders the milestone 1 console content
+  ---
+  duration_ms: 0.490453
+  ...
+# Subtest: env example exposes only empty placeholders and the sandbox opt-in
+ok 5 - env example exposes only empty placeholders and the sandbox opt-in
+  ---
+  duration_ms: 0.287116
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 241.173482
+[0m
+[0m$ [0mnpm run lint
+> agentguard@0.1.0 lint
+> tsc --noEmit
+[0m
+[0m$ [0mNEXT_TELEMETRY_DISABLED=1 npm run build
+> agentguard@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.9
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1652ms
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/5) ...
+   Generating static pages (1/5) 
+   Generating static pages (2/5) 
+   Generating static pages (3/5) 
+ ✓ Generating static pages (5/5)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    7.64 kB         110 kB
+├ ○ /_not-found                            990 B         103 kB
+└ ○ /icon.svg                                0 B            0 B
++ First Load JS shared by all             102 kB
+  ├ chunks/255-cb395327542b56ef.js       45.9 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)           1.9 kB
+
+
+○  (Static)  prerendered as static content
+[0m
+[0m$ [0mnode node_modules/next/dist/bin/next start -p 3921 > .next/final-start.log 2>&1 &
+srv=$!
+echo "$srv" > .next/server.pid
+ready=0
+for i in $(seq 1 40); do
+  if curl -fsS http://127.0.0.1:3921/ -o .next/final.html 2>/dev/null; then ready=1; break; fi
+  sleep 0.25
+done
+if [ "$ready" -ne 1 ]; then echo "READY_FAIL"; cat .next/final-start.log; kill "$srv" 2>/dev/null || true; exit 1; fi
+echo "--- HEAD"
+curl -sI http://127.0.0.1:3921/ | sed -n '1,6p'
+echo "--- CONTENT"
+grep -o 'AgentGuard console' .next/final.html | head -n 1
+grep -o 'Kill Switch' .next/final.html | head -n 1
+echo "AgentGuard occurrences: $(grep -o 'AgentGuard' .next/final.html | wc -l)"
+echo "--- SCREENSHOTS"
+google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1440,900 --screenshot=.next/overview-1440.png http://127.0.0.1:3921/ > .next/final-chrome.out 2> .next/final-chrome.err
+echo "chrome desktop exit=$?"
+google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=390,844 --screenshot=.next/overview-390.png http://127.0.0.1:3921/ > .next/final-chrome-mobile.out 2> .next/final-chrome-mobile.err
+echo "chrome mobile exit=$?"
+file .next/overview-1440.png .next/overview-390.png
+kill "$srv" 2>/dev/null || true
+wait "$srv" 2>/dev/null || true
+sleep 0.4
+curl -s -o /dev/null -w 'server_after_stop=%{http_code}\n' --max-time 1 http://127.0.0.1:3921/ || true
+echo "--- SERVER LOG"
+cat .next/final-start.log
+--- HEAD
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+--- CONTENT
+AgentGuard console
+Kill Switch
+AgentGuard occurrences: 5
+--- SCREENSHOTS
+chrome desktop exit=0
+chrome mobile exit=0
+.next/overview-1440.png: PNG image data, 1440 x 900, 8-bit/color RGB, non-interlaced
+.next/overview-390.png:  PNG image data, 390 x 844, 8-bit/color RGB, non-interlaced
+server_after_stop=000
+--- SERVER LOG
+   ▲ Next.js 15.5.9
+   - Local:        http://localhost:3921
+   - Network:      http://192.168.31.100:3921
+
+ ✓ Starting...
+ ✓ Ready in 435ms
+[0m
+[0m→ [0mRead .next/overview-1440.png
+[0m
+[0m← [0mEdit .gitignore
+Index: /home/debasishdash/AgentGuard-OpenCode/.gitignore
+===================================================================
+--- /home/debasishdash/AgentGuard-OpenCode/.gitignore
++++ /home/debasishdash/AgentGuard-OpenCode/.gitignore
+@@ -3,9 +3,8 @@
+ 
+ # next.js
+ .next
+ out
+-next-env.d.ts
+ 
+ # local databases
+ .pglite
+ 
+
+[0m
+[0m$ [0mgit status --short && echo '---' && git status --ignored --short | sed -n '1,30p'
+?? .env.example
+?? .gitignore
+?? README.md
+?? next-env.d.ts
+?? next.config.ts
+?? package-lock.json
+?? package.json
+?? prompts/
+?? src/
+?? tests/
+?? tsconfig.json
+---
+?? .env.example
+?? .gitignore
+?? README.md
+?? next-env.d.ts
+?? next.config.ts
+?? package-lock.json
+?? package.json
+?? prompts/
+?? src/
+?? tests/
+?? tsconfig.json
+!! .next/
+!! logs/
+!! node_modules/
+!! tsconfig.tsbuildinfo
+[0m
+[0m→ [0mRead next-env.d.ts
+[0m
+[0m$ [0mcurl -s -o /dev/null -w 'server=%{http_code}\n' --max-time 1 http://127.0.0.1:3921/ || true; fuser 3921/tcp 2>/dev/null || true; fuser 9333/tcp 2>/dev/null || true
+server=000
+[0m
+[0m# [0mTodos
+[✓] Create Next.js 15 scaffold, config, and dependencies
+[✓] Build institutional design system in globals.css
+[✓] Implement ConsoleApp shell, pages, and responsive interactions
+[✓] Add scaffold tests and README
+[✓] Install dependencies and pass lint, tests, and build
+[✓] Smoke-test production server and verify rendered UI
+[0m
+## Milestone 1 complete
+
+**Files created**
+- Config: `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `.gitignore`, `.env.example`, `next-env.d.ts`, `README.md`
+- App: `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`, `src/app/icon.svg`
+- Console: `src/components/ConsoleApp.tsx`
+- Tests: `tests/scaffold.test.ts`
+
+**Verification**
+- `npm install` — succeeded (50 packages)
+- `npm run lint` — passed (`tsc --noEmit`)
+- `npm test` — 5/5 passed
+- `npm run build` — succeeded; `/` statically prerendered, 110 kB first-load JS
+- Production smoke test on port `3921` — `HTTP/1.1 200 OK`; HTML contains “AgentGuard” and “AgentGuard console”; server stopped after test
+- Headless Chrome — 1440×900 and 390×844 screenshots generated at `.next/overview-1440.png` and `.next/overview-390.png`
+- CDP interaction pass — all 7 views visited, placeholder buttons disabled, kill-switch toast + 3.5s auto-hide verified, mobile overflow `0px` on every page, zero console errors/warnings, exceptions, failed requests, or external requests
+
+**Note:** `npm audit` flags advisories against the explicitly pinned `next@15.5.9`; fixes require a newer Next release outside the required pin. Left unchanged per spec.
+
+**Next:** Milestone 2 crypto/database foundation — `@noble` signing and verification, PGlite/pg schema and migrations, hash-chained audit ledger, then policy engine, approval routing, `/api/v1/authorize`, kill-switch enforcement, and console wiring.
