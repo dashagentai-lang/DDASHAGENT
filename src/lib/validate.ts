@@ -299,6 +299,114 @@ export const ReceiptVerifyRequestSchema = z
 
 export type ReceiptVerifyRequest = z.infer<typeof ReceiptVerifyRequestSchema>;
 
+
+export const VerifyReceiptBodySchema = z
+  .object({
+    receipt_id: idString("receipt_id"),
+    action: safeActionString().optional(),
+    amount: amountInr().optional(),
+  })
+  .strict();
+
+export type VerifyReceiptBody = z.infer<typeof VerifyReceiptBodySchema>;
+
+export const AgentUpdateSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, "name is required")
+      .max(80, "name must be at most 80 characters")
+      .optional(),
+    kind: agentKindSchema.optional(),
+    description: z
+      .string()
+      .trim()
+      .max(1000, "description must be at most 1000 characters")
+      .nullable()
+      .optional(),
+    status: z.enum(["active", "paused", "revoked"]).optional(),
+    request_signature_required: z.boolean().optional(),
+    request_signing_public_key: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .nullable()
+      .optional(),
+  })
+  .strict();
+
+export type AgentUpdate = z.infer<typeof AgentUpdateSchema>;
+
+export const AgentSigningKeyInputSchema = z
+  .object({
+    required: z.boolean().optional(),
+    public_key: z.string().trim().min(1).max(200).nullable().optional(),
+  })
+  .strict();
+
+export type AgentSigningKeyInput = z.infer<typeof AgentSigningKeyInputSchema>;
+
+export const MandateUpdateSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, "name is required")
+      .max(120, "name must be at most 120 characters")
+      .optional(),
+    allowed_actions: z
+      .array(safeActionString())
+      .min(1, "at least one allowed action is required")
+      .max(100, "at most 100 allowed actions are allowed")
+      .optional(),
+    allowed_rails: z
+      .array(safeRailString())
+      .max(32, "at most 32 allowed rails are allowed")
+      .optional(),
+    per_txn_cap: capSchema("per_txn_cap").optional(),
+    daily_cap: capSchema("daily_cap").optional(),
+    monthly_cap: capSchema("monthly_cap").nullable().optional(),
+    approval_threshold: capSchema("approval_threshold").optional(),
+    require_human_actions: z
+      .array(safeActionString())
+      .max(100, "at most 100 human-approval actions are allowed")
+      .optional(),
+    valid_from: isoDateTime("valid_from").optional(),
+    valid_until: isoDateTime("valid_until").optional(),
+    status: MandateStatusSchema.optional(),
+    risk_tier: RiskTierSchema.optional(),
+  })
+  .strict();
+
+export type MandateUpdate = z.infer<typeof MandateUpdateSchema>;
+
+export const MandateRevokeSchema = z
+  .object({
+    reason: z
+      .string()
+      .trim()
+      .max(500, "reason must be at most 500 characters")
+      .optional(),
+  })
+  .strict();
+
+export type MandateRevoke = z.infer<typeof MandateRevokeSchema>;
+
+export const ApprovalDecisionBodySchema = z
+  .object({
+    decision: z.enum(["approve", "deny"]),
+    reason: z
+      .string()
+      .trim()
+      .max(500, "reason must be at most 500 characters")
+      .optional(),
+  })
+  .strict();
+
+export type ApprovalDecisionBody = z.infer<typeof ApprovalDecisionBodySchema>;
+
 export class ValidationError extends Error {
   readonly issues: z.core.$ZodIssue[];
 

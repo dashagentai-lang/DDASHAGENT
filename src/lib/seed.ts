@@ -1,4 +1,4 @@
-import { getDb } from "./db.js";
+import { getDb, migrate } from "./db.js";
 import { randomId } from "./crypto.js";
 import {
   ensureTenant,
@@ -571,18 +571,40 @@ async function buildSummary(
   };
 }
 
+const seedLocks = new Map<string, Promise<SeedSummary>>();
+
+function withSeedLock(
+  key: string,
+  fn: () => Promise<SeedSummary>,
+): Promise<SeedSummary> {
+  const existing = seedLocks.get(key);
+  if (existing) return existing;
+  const promise = (async () => {
+    try {
+      return await fn();
+    } finally {
+      seedLocks.delete(key);
+    }
+  })();
+  seedLocks.set(key, promise);
+  return promise;
+}
+
 export async function ensureSeeded(): Promise<SeedSummary> {
-  const tenant = await ensureTenant({
-    slug: OWNER_TENANT_SLUG,
-    name: "BFSI Workspace",
-    kind: "owner",
+  return withSeedLock(`owner:${OWNER_TENANT_SLUG}`, async () => {
+    await migrate();
+    const tenant = await ensureTenant({
+      slug: OWNER_TENANT_SLUG,
+      name: "BFSI Workspace",
+      kind: "owner",
+    });
+    const existing = await listAgents(tenant.id);
+    if (existing.length > 0) {
+      return buildSummary(tenant, false);
+    }
+    await seedTenantDataset(tenant);
+    return buildSummary(tenant, true);
   });
-  const existing = await listAgents(tenant.id);
-  if (existing.length > 0) {
-    return buildSummary(tenant, false);
-  }
-  await seedTenantDataset(tenant);
-  return buildSummary(tenant, true);
 }
 
 export async function ensureSandboxTenant(
@@ -593,17 +615,20 @@ export async function ensureSandboxTenant(
     throw new Error("A valid sandboxId is required");
   }
   const slug = `sandbox-${normalized}`;
-  const tenant = await ensureTenant({
-    slug,
-    name: `BFSI Sandbox ${normalized.slice(0, 8)}`,
-    kind: "sandbox",
+  return withSeedLock(`sandbox:${slug}`, async () => {
+    await migrate();
+    const tenant = await ensureTenant({
+      slug,
+      name: `BFSI Sandbox ${normalized.slice(0, 8)}`,
+      kind: "sandbox",
+    });
+    const existing = await listAgents(tenant.id);
+    if (existing.length > 0) {
+      return buildSummary(tenant, false);
+    }
+    await seedTenantDataset(tenant);
+    return buildSummary(tenant, true);
   });
-  const existing = await listAgents(tenant.id);
-  if (existing.length > 0) {
-    return buildSummary(tenant, false);
-  }
-  await seedTenantDataset(tenant);
-  return buildSummary(tenant, true);
 }
 
 export function getSeedDemo(): DemoPreset[] {

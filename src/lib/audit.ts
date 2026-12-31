@@ -1,4 +1,4 @@
-import { getDb, json, parseJson, type DbExecutor } from "./db.js";
+import { getDb, json, parseJson, tx, type DbExecutor } from "./db.js";
 import { randomId } from "./crypto.js";
 import { sha256Hex, sha3_256Hex } from "./canonical.js";
 import { signHybrid, verifyHybrid, type HybridSignature } from "./crypto.js";
@@ -345,6 +345,13 @@ export async function appendAuditEvent(
     checkpoint_signature: checkpoint,
     created_at: ts,
   };
+}
+
+export async function recordAuditEvent(
+  tenantId: string,
+  event: AuditEventInput,
+): Promise<AuditEventRow> {
+  return tx((t) => appendAuditEvent(t, tenantId, event));
 }
 
 export async function writeAuditCheckpoint(

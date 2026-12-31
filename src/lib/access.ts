@@ -100,10 +100,10 @@ export async function requireOwner(
 }
 
 export function isPublicSandboxMode(): boolean {
-  return (
-    process.env.AGENTGUARD_PUBLIC_SANDBOX === "1" ||
-    process.env.NODE_ENV === "production"
-  );
+  const flag = process.env.AGENTGUARD_PUBLIC_SANDBOX?.trim();
+  if (flag === "1") return true;
+  if (flag === "0") return false;
+  return process.env.NODE_ENV === "production";
 }
 
 async function getOrCreateOwnerTenant(): Promise<Tenant> {

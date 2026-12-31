@@ -2045,6 +2045,20 @@ export async function getAuthorizationById(
   return row ? mapAuthorization(row) : null;
 }
 
+export async function getAuthorizationByRequestId(
+  tenantId: string,
+  agentId: string,
+  requestId: string,
+): Promise<Authorization | null> {
+  const db = await getDb();
+  const row = await db.one<AuthorizationRow>(
+    `SELECT * FROM authorizations
+     WHERE tenant_id = $1 AND agent_id = $2 AND request_id = $3`,
+    [tenantId, agentId, requestId],
+  );
+  return row ? mapAuthorization(row) : null;
+}
+
 export function isAllowedResult(result: AuthorizeResult): boolean {
   return result.decision === "ALLOW" && result.proceed;
 }
